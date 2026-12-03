@@ -73,7 +73,7 @@ describe("faseFupAtiva", () => {
   });
 
   it("a antecipação sobrevive a recarregar (fica no armazenamento) e marcas velhas somem", () => {
-    anteciparFaseFup([5], AGORA);
+    anteciparFaseFup([5]); // marcada agora: com data fixa o teste vencia 3 dias depois (validade da marca)
     _reiniciarFaseFup(); // como se o app tivesse reaberto
     expect(faseFupAntecipada([5])).toBe(true);
     localStorage.setItem("fup_fase_antecipada", JSON.stringify({ 7: Date.now() - 10 * 86_400_000, 8: Date.now() }));
