@@ -285,3 +285,13 @@ O "Busca Chapa" só existia numa aba do card; o analista trocou de aba pra dispa
 ## 2026-11-26 — "Está tudo verde": o problema é a falta de uma segunda cor, não o botão
 
 O pedido veio como "botão de resetar", mas o que o analista precisava era enxergar DUAS fases (PréFUP x FUP). Reset de verdade (voltar a pendente) tinha sido tirado antes por derrubar o fill rate; o desenho que serviu foi separar confirmação (conta) de fase (cor), com a mudança automática na janela do FUP e o botão só pra antecipar. Quando o pedido vier como "um botão pra X", pergunte o que o usuário quer VER depois do clique. Regras de cor num ponto só (`computeTaskState`) fazem Cards, Panorama e Timeline mudarem juntos — e o teste exaustivo de severidades pegou o nível novo antes de eu esquecer um `switch`.
+
+## 2026-12-02 [carteira, metabase, sync]
+**Rule:** Sync que espelha um sistema precisa saber (a) o que é dele e (b) tirar o que sumiu — sem apagar o que é manual; grave a origem da linha desde o começo.
+**Why:** `grupo = COALESCE(excluded.grupo, ...)` + lista fixa G1–G5 deixou empresas presas numa carteira que deixou de existir; sem coluna de origem não há como distinguir cadastro manual de sync antigo.
+**How to apply:** sync com limpeza: nunca limpar com retorno vazio ou card sem as colunas; limpar o campo em vez de apagar a linha; guardar o valor antigo; ler colunas do export pelo nome exato (regex "empresa" casa `empresa_ativa`/`empresa_id`); lista de categorias vem do dado, não do código.
+
+## 2026-12-02 [testes, datas]
+**Rule:** Teste que grava marca com validade não pode usar data fixa no passado como "agora".
+**Why:** `faseFup.test.ts` passou no dia em que foi escrito e quebrou 3 dias depois.
+**How to apply:** use `Date.now()` ou `vi.setSystemTime` quando a regra compara com o relógio real.

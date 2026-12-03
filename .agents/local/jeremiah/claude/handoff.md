@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-02 (mais recente):** em `main`, SEM release e SEM push: **Carteira pelo card 1944** (grupos dinâmicos, coluna `origem`, filtro "G2" migrado, sync na próxima abertura). 541 testes. Release só com aprovação do usuário (seria main v1.0.80). **Conferir depois:** "Sincronizar carteira" deve dizer 594 empresas (03/12/2026), MadeiraMadeira em "G2 - MM", seletor com G1, G3, G4, G5, G6, "G2 - MM", "CARTEIRA EM MIGRAÇÃO". Ver JOURNAL de hoje.
+
+---
+
 **ATUALIZAÇÃO 2026-11-26 (mais recente):** **main v1.0.79 PUBLICADA, assinada e verificada** (substitui as notas "SEM release" de hoje logo abaixo): agrupar iguais (FUP + BID), fase do FUP / "Resetar PréFUPs" e fix do "Busca Chapa". A main está sincronizada com o GitHub. **Beta NÃO lançada:** beta-v1.0.77 segue sem release, com 22 commits locais nunca enviados, e ainda sem a seção "Em análise" e o resto da v1.0.78 (grupos G3/G4 da carteira, painel Emergente/Urgente removido, lista do 3C com DDD) — portar antes de lançar a beta. Pendências: validar a v1.0.79 em uso real (cliente "uma tarefa por chapa"; endereço depende de `tarefa_enderecos`); "Data de Criação" nos cards 1290/1289 do Metabase; Remessa/Tipo/Oferta visíveis nos cards.
 
 ---

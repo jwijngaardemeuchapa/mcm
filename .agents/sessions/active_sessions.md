@@ -11,6 +11,7 @@
 | 2026-06-21-a | jeremiah | claude | 2026-06-21 | completed | Fixes críticos Firestore (canal_contato race, retry transiente, BID guard) + rAF coalescing + Timeline date filter + v1.0.0 |
 | 2026-07-03-a | jeremiah | antigravity | 2026-07-03 | completed | Boot + revert fixes Umbler MCM-91 (`341c172`) |
 
+| 2026-12-02-a | jeremiah | claude | 2026-12-02 | completed | Carteira pelo card 1944 (grupos dinâmicos, fim do G2) — sem release |
 
 ## Notes
 
