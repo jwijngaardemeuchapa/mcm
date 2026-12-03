@@ -1,11 +1,11 @@
 {
-  "version": "1.0.79",
-  "notes": "Agrupar iguais: tarefas do mesmo cliente, endereço e horário viram um card só (FUP Dashboard e BID, as vagas somam, dá pra desfazer o grupo). Fase do FUP: quem confirmou só o PréFUP aparece \"Aguardando FUP\" (âmbar) até confirmar o FUP, com \"FUP enviado há X\" ou \"FUP não enviado\"; começa sozinha 5 h antes da tarefa e o botão \"Resetar PréFUPs\" antecipa. BID: botão \"Busca Chapa\" em todas as abas do card.",
-  "pub_date": "2026-11-26T10:05:48Z",
+  "version": "1.0.80",
+  "notes": "Carteira atualizada: vem direto da carteira atual de cada empresa no sistema, inclusive empresa sem tarefa no ano. Grupos novos (G2 - MM, CARTEIRA EM MIGRAÇÃO, G6) aparecem sozinhos no seletor; quem sai de uma carteira perde o grupo. Quem filtrava \"G2\" passa para os dois grupos novos, com um aviso. A carteira sincroniza sozinha na primeira abertura.",
+  "pub_date": "2026-12-03T09:46:35Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaGR2NG81aGpmY25keCtDaWMvQ0QweGNvWVVldHNEd0hLSWFFZUtZTVRlMTdYeHkyUnI5TVN6UHh6R3JoaGVmMTRWdytiWHgvVWwrSTdEYmZuMDZSeFFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1Njg3NDY1CWZpbGU6TUNNXzEuMC43OV94NjQtc2V0dXAuZXhlCkt5eW5UZTYrY3ZGR1krOUNNanNXeXlDQVRQTTR1VTRjajBaL1Q1U01Fa2ZYak95TXpKY092a1lkblZFU2g2Ulo2aG13VjVXVWRyK2lDd1RxSDVKcUJBPT0K",
-      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.79/MCM_1.0.79_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaGRCWTlYNkVZYmhZL2J6YlNyanNPbnA5ZmNtblljYzRvdmMzWFdMazNtK01LSVBLNkNraEpzcWs2bDlZajd6akZ2bFEwamN3ZkV1UTd3YVlUY1JyNGdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjkxMTI2CWZpbGU6TUNNXzEuMC44MF94NjQtc2V0dXAuZXhlCngwOVVpdnV6RzRLWDRGb0d2Q1JwWjl0TE5pVUNBUlMwMlhhcHBLUGwyaVBSOGZmY3p3ZnprT1FMRm5UL1gwUmpWVWxBdEFmekhTTElhUjJJSmg0SEFRPT0K",
+      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.80/MCM_1.0.80_x64-setup.exe"
     }
   }
 }
