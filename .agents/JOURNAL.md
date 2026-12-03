@@ -2510,3 +2510,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Testes:** 541 passando (novos: `carteiraSync` 23 com SQLite real, `metabaseSync.carteira` 9 de ponta a ponta); typecheck 14 (baseline). Bancada: tela Carteira, seletor e filtro do Dashboard com os grupos longos, 1291 salvo virando 1944. **NÃO conferido contra o Metabase real** (o número esperado, 594 empresas, só o "Sincronizar carteira" no app confirma).
 **Files changed:** novos `src/lib/carteiraSync.ts` + 2 testes; `src/lib/{metabaseSync,settings,db}.ts`, `src/components/CarteiraSelector.tsx`, `src/pages/{Carteira,Ajuda,Integracoes}.tsx`, `src/lib/faseFup.test.ts`.
 **Next:** NÃO lançado (o pedido exige aprovação). Depois do release: sincronizar e conferir 594, MadeiraMadeira em "G2 - MM", seletor com G1, G3–G6, "G2 - MM", "CARTEIRA EM MIGRAÇÃO". Pendente: push.
+
+## 2026-12-03 — Release v1.0.80 (main)
+
+**Actor:** Jeremiah | **Agent:** sonnet
+**Commits:** dce3e37 (bump), 06e1e6b (latest.json); conteúdo em bbabae5 (+ e23a5df teste, de09daa docs)
+**Summary:** Publicada a **main v1.0.80** a pedido do usuário ("pode fazer o release"). Leva a **Carteira pelo card 1944** do Metabase (carteira atual por empresa, grupos dinâmicos incluindo "G2 - MM", "CARTEIRA EM MIGRAÇÃO" e G6; quem sai perde o grupo sem apagar a linha; filtro "G2" migrado com aviso; sync na primeira abertura; coluna `carteira.origem`). Antes do build: 541 testes, typecheck 14. Build ~12 min (a falha "no private key" no fim é a esperada), assinatura manual (`tauri signer sign -f tauri_update_key -p ""`), release `v1.0.80` com `.exe` (310 MB) + `.sig`, `latest.json` e verificação (raw 200, versão 1.0.80, assinatura 412 caracteres igual ao .sig local, instalador 302, não é draft nem prerelease). O push da main publicou os commits locais da carteira.
+**Files changed:** `src-tauri/tauri.conf.json`, `src/pages/Ajuda.tsx`, `latest.json`
+**Next:** **validar em uso real** (não conferido contra o Metabase): Integrações → "Sincronizar carteira" deve dizer 594 empresas (número de 03/12/2026), unidades MadeiraMadeira em "G2 - MM", seletor com G1, G3, G4, G5, G6, "G2 - MM" e "CARTEIRA EM MIGRAÇÃO"; conferir quantas "ficaram sem grupo" (valores antigos em `localStorage.carteira_grupos_limpos`). Beta NÃO lançada (muitos commits locais não enviados; sem a seção "Em análise"/v1.0.78).

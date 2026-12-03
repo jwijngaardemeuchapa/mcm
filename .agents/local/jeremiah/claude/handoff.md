@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-03 (mais recente):** **main v1.0.80 PUBLICADA, assinada e verificada** (substitui a nota "SEM release" logo abaixo): Carteira pelo card 1944. Main sincronizada com o GitHub. **Aguardando validação do usuário:** "Sincronizar carteira" → 594 empresas, MadeiraMadeira em "G2 - MM", grupos no seletor, quantas ficaram sem grupo. **Beta não lançada** (carteira portada, commits só locais; falta portar o resto da v1.0.78 antes de lançar).
+
+---
+
 **ATUALIZAÇÃO 2026-12-02 (mais recente):** em `main`, SEM release e SEM push: **Carteira pelo card 1944** (grupos dinâmicos, coluna `origem`, filtro "G2" migrado, sync na próxima abertura). 541 testes. Release só com aprovação do usuário (seria main v1.0.80). **Conferir depois:** "Sincronizar carteira" deve dizer 594 empresas (03/12/2026), MadeiraMadeira em "G2 - MM", seletor com G1, G3, G4, G5, G6, "G2 - MM", "CARTEIRA EM MIGRAÇÃO". Ver JOURNAL de hoje.
 
 ---
