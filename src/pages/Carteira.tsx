@@ -11,10 +11,10 @@ import { Upload, Trash2, Search, Plus, Eye, EyeOff, Info, Pin, PinOff, RefreshCw
 import { toast } from "sonner";
 import { fmtDateTime } from "@/lib/datetime";
 import { sincronizarCarteira } from "@/lib/metabaseSync";
+import { listarGrupos } from "@/lib/carteiraSync";
+import { normalize } from "@/lib/normalize";
 
 type Row = { id: string; nome_fantasia: string; cnpj: string | null; grupo: string | null; created_at: string };
-
-const GRUPOS = ["G1", "G2", "G3", "G4", "G5"];
 
 export default function Carteira() {
   const [rows, setRows] = useState<Row[]>([]);
@@ -52,6 +52,7 @@ export default function Carteira() {
       await load();
       const ts = localStorage.getItem("carteira_last_sync");
       setCarteiraLastSync(ts);
+      setGruposAtivos(readSettings().carteiraGruposAtivos ?? []); // o sync pode ter migrado o filtro (fim do G2)
     }
     setCarteirasSyncing(false);
   }
@@ -59,7 +60,8 @@ export default function Carteira() {
   async function updateGrupo(id: string, grupo: string | null) {
     try {
       const db = await getDb();
-      await db.execute("UPDATE carteira SET grupo = ? WHERE id = ?", [grupo, id]);
+      // grupo escolhido à mão: vale até o Metabase trazer a empresa com carteira (aí vale a do sistema)
+      await db.execute("UPDATE carteira SET grupo = ?, origem = 'manual' WHERE id = ?", [grupo, id]);
       setRows((prev) => prev.map((r) => r.id === id ? { ...r, grupo } : r));
     } catch (e) {
       toast.error("Erro ao atualizar grupo: " + errMsg(e));
@@ -121,7 +123,7 @@ export default function Carteira() {
         if (seen.has(key)) { dup++; continue; }
         seen.add(key);
         const grupoRaw = grupoKey ? (row[grupoKey] ?? "").trim() : "";
-        const grupo = GRUPOS.includes(grupoRaw) ? grupoRaw : null;
+        const grupo = grupoRaw && normalize(grupoRaw) !== "sem carteira" ? grupoRaw : null;
         uniq.push({ nome_fantasia: name, cnpj: cnpjKey ? (row[cnpjKey] ?? null) || null : null, grupo });
       }
       setPreview(uniq);
@@ -141,7 +143,7 @@ export default function Carteira() {
       // Upsert first — data is never lost if anything fails later
       for (const p of preview) {
         await db.execute(
-          `INSERT INTO carteira (id, nome_fantasia, cnpj, grupo, created_at) VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO carteira (id, nome_fantasia, cnpj, grupo, created_at, origem) VALUES (?, ?, ?, ?, ?, 'manual')
            ON CONFLICT(nome_fantasia) DO UPDATE SET cnpj = excluded.cnpj, grupo = COALESCE(excluded.grupo, carteira.grupo)`,
           [uuid(), p.nome_fantasia, p.cnpj ?? null, p.grupo ?? null, now],
         );
@@ -167,7 +169,7 @@ export default function Carteira() {
       const now = new Date().toISOString();
       for (const p of preview) {
         await db.execute(
-          "INSERT OR IGNORE INTO carteira (id, nome_fantasia, cnpj, grupo, created_at) VALUES (?, ?, ?, ?, ?)",
+          "INSERT OR IGNORE INTO carteira (id, nome_fantasia, cnpj, grupo, created_at, origem) VALUES (?, ?, ?, ?, ?, 'manual')",
           [uuid(), p.nome_fantasia, p.cnpj ?? null, p.grupo ?? null, now],
         );
       }
@@ -186,7 +188,7 @@ export default function Carteira() {
     try {
       const db = await getDb();
       await db.execute(
-        "INSERT OR IGNORE INTO carteira (id, nome_fantasia, cnpj, created_at) VALUES (?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO carteira (id, nome_fantasia, cnpj, created_at, origem) VALUES (?, ?, ?, ?, 'manual')",
         [uuid(), nome, addCnpj.trim() || null, new Date().toISOString()],
       );
       toast.success(`"${nome}" adicionada à carteira`);
@@ -257,6 +259,8 @@ export default function Carteira() {
   }
 
   const grupoFiltroAtivo = gruposAtivos.length > 0;
+  // grupos que existem na carteira (como o Metabase mandar); o filtro salvo continua visível pra desmarcar
+  const grupos = listarGrupos(rows, gruposAtivos);
 
   const filtered = rows.filter((r) => {
     if (showOnlyHidden && !hiddenCompanies.includes(r.nome_fantasia)) return false;
@@ -292,7 +296,8 @@ export default function Carteira() {
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {GRUPOS.map((g) => {
+          {grupos.length === 0 && <span className="text-xs text-muted-foreground">Nenhum grupo ainda — sincronize a carteira.</span>}
+          {grupos.map((g) => {
             const active = gruposAtivos.includes(g);
             const count = rows.filter((r) => r.grupo === g).length;
             return (
@@ -416,7 +421,7 @@ export default function Carteira() {
             <thead className="bg-muted/50 text-muted-foreground">
               <tr>
                 <th className="text-left px-4 py-2 font-semibold">Nome Fantasia</th>
-                <th className="text-left px-4 py-2 font-semibold w-28">Grupo</th>
+                <th className="text-left px-4 py-2 font-semibold w-56">Grupo</th>
                 <th className="text-left px-4 py-2 font-semibold">Adicionado</th>
                 <th className="text-center px-4 py-2 font-semibold w-28">Dashboard</th>
                 <th className="w-12"></th>
@@ -467,12 +472,12 @@ export default function Carteira() {
                         value={r.grupo ?? "__none__"}
                         onValueChange={(v) => updateGrupo(r.id, v === "__none__" ? null : v)}
                       >
-                        <SelectTrigger className="h-7 text-xs w-24">
+                        <SelectTrigger className="h-7 text-xs w-52">
                           <SelectValue placeholder="—" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__none__">—</SelectItem>
-                          {GRUPOS.map((g) => (
+                          {grupos.map((g) => (
                             <SelectItem key={g} value={g}>{g}</SelectItem>
                           ))}
                         </SelectContent>

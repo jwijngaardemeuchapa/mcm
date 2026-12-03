@@ -308,7 +308,7 @@ const SECTIONS: Section[] = [
         isNew: true,
         features: [
           "Acesse pelo botão 'Troca de Turno' no rodapé da barra lateral",
-          "Rótulo de Carteira: dropdown para selecionar G1–G5 ou 'Geral' — serve apenas para identificação no texto da mensagem",
+          "Rótulo de Carteira: dropdown para selecionar um grupo da carteira ou 'Geral' — serve apenas para identificação no texto da mensagem",
           "Exclusão de empresas por sessão: popover com checkbox por empresa — marque o que não deve aparecer na mensagem; reseta ao fechar o painel",
           "Horário de corte BID configurável: campo de hora editável (padrão 14:45) — ajuste conforme o turno do analista",
           "Seção Validações Pendentes: tarefas do dia que ainda não foram validadas pelo cliente",
@@ -457,7 +457,7 @@ const SECTIONS: Section[] = [
           "Controla quais empresas aparecem no Dashboard — fora da carteira são filtradas na exibição",
           "Upload de CSV com a lista de empresas — preview com duplicatas identificadas",
           "Ocultar empresa: o ícone de olho oculta pontualmente sem remover da carteira",
-          "Configure o Grupo (G1–G5) de cada empresa para o filtro de carteira na Troca de Turno",
+          "O Grupo de cada empresa vem do Metabase na sincronização (e pode ser ajustado à mão); ele filtra os dashboards e a Troca de Turno",
         ],
       },
       {
@@ -504,7 +504,7 @@ const SECTIONS: Section[] = [
         savings: null,
         features: [
           "KPIs da empresa: fill rate ponderado, take rate médio, número de tarefas e faturamento",
-          "Breakdown por Carteira (G1–G5): fill rate, take rate, chapas e valor por grupo",
+          "Breakdown por Carteira: fill rate, take rate, chapas e valor por grupo",
           "Tabela de todas as tarefas da empresa — cada uma expansível com detalhes",
           "Compartilha a base importada com Análise de Clientes — uma importação serve as duas páginas",
         ],

@@ -158,7 +158,7 @@ export const SETTING_DEFAULTS: AppSettings = {
   carteiraGruposAtivos: [],
   metabaseTarefasCardId: 1290,
   metabaseTarefas30hCardId: 1289,
-  metabaseCarteiraCardId: 1291,
+  metabaseCarteiraCardId: 1944,
   metabaseEnderecosCardId: 1420,
   metabaseTarefaEnderecosCardId: 1430,
   metabaseChapas15dCardId: 1425,
@@ -184,6 +184,12 @@ export function readSettings(): AppSettings {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...SETTING_DEFAULTS };
     const parsed = JSON.parse(raw);
+    // Carteira passou a vir do card 1944 (o 1291, do Fill Rate, só trazia quem tinha tarefa no ano e não
+    // conhecia as carteiras novas). Quem salvou configurações tem o 1291 gravado: troca e grava.
+    if (parsed.metabaseCarteiraCardId === 1291) {
+      parsed.metabaseCarteiraCardId = 1944;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch { /* noop */ }
+    }
     return {
       ...SETTING_DEFAULTS,
       ...parsed,

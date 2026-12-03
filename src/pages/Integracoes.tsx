@@ -1266,7 +1266,7 @@ export default function Integracoes() {
             </label>
             <div className="flex gap-2 items-center">
               <Input
-                placeholder="ex: 44"
+                placeholder="1944"
                 value={metabaseCarteiraCardIdInput}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "");

@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { readSettings, writeSettings } from "@/lib/settings";
 import { getDb } from "@/lib/db";
-
-const GRUPOS = ["G1", "G2", "G3", "G4", "G5"];
+import { listarGrupos } from "@/lib/carteiraSync";
 
 // Seletor compacto do filtro de carteira por grupo — replica o toggle de
 // Carteira.tsx, mas embutido na barra superior pra não precisar navegar até
@@ -15,8 +14,21 @@ const GRUPOS = ["G1", "G2", "G3", "G4", "G5"];
 export function CarteiraSelector() {
   const [gruposAtivos, setGruposAtivos] = useState<string[]>(() => readSettings().carteiraGruposAtivos ?? []);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [grupos, setGrupos] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const [versao, setVersao] = useState(0);
 
+  // o sync (ou a tela Carteira) mudou a carteira ou o filtro: relê os dois
+  useEffect(() => {
+    const aoMudar = () => {
+      setGruposAtivos(readSettings().carteiraGruposAtivos ?? []);
+      setVersao((v) => v + 1);
+    };
+    window.addEventListener("carteira:changed", aoMudar);
+    return () => window.removeEventListener("carteira:changed", aoMudar);
+  }, []);
+
+  // grupos vêm da própria carteira (como o Metabase mandar), sem lista fixa
   useEffect(() => {
     getDb()
       .then((db) => db.select<{ grupo: string | null }[]>("SELECT grupo FROM carteira"))
@@ -24,9 +36,10 @@ export function CarteiraSelector() {
         const next: Record<string, number> = {};
         for (const r of rows) if (r.grupo) next[r.grupo] = (next[r.grupo] ?? 0) + 1;
         setCounts(next);
+        setGrupos(listarGrupos(rows, readSettings().carteiraGruposAtivos ?? []));
       })
       .catch(() => {});
-  }, [open]);
+  }, [open, versao]);
 
   function apply(next: string[]) {
     setGruposAtivos(next);
@@ -51,11 +64,13 @@ export function CarteiraSelector() {
           title="Filtrar dashboards por grupo de carteira"
         >
           <Layers className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{active ? gruposAtivos.join(", ") : "Todos"}</span>
+          <span className="hidden sm:inline truncate max-w-[220px]" title={active ? gruposAtivos.join(", ") : undefined}>
+            {active ? gruposAtivos.join(", ") : "Todos"}
+          </span>
           <ChevronDown className="h-3 w-3 opacity-60" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 p-3 space-y-2.5">
+      <PopoverContent align="end" className="w-80 p-3 space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold">Filtrar por grupo</span>
           {active && (
@@ -65,7 +80,10 @@ export function CarteiraSelector() {
           )}
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
-          {GRUPOS.map((g) => {
+          {grupos.length === 0 && (
+            <span className="text-[11px] text-muted-foreground">Nenhum grupo ainda — sincronize a carteira.</span>
+          )}
+          {grupos.map((g) => {
             const isActive = gruposAtivos.includes(g);
             return (
               <button

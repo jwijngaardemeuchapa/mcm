@@ -1,6 +1,7 @@
 import Database from "@tauri-apps/plugin-sql";
 import { garantirFasesConfirmacao } from "./fasesConfirmacao";
 import { garantirColunasDaTarefa } from "./tarefaExtras";
+import { garantirColunaOrigemDaCarteira } from "./carteiraSync";
 
 // Uma abertura só, compartilhada: quem chama getDb() enquanto o banco ainda está sendo
 // preparado (PRAGMAs, colunas das fases de confirmação) espera a MESMA promessa — antes um
@@ -37,6 +38,8 @@ async function abrirBanco(): Promise<Database> {
   try { await garantirFasesConfirmacao(db); } catch (e) { console.warn("fases de confirmação:", e); }
   // Colunas de tipo de trabalho / remessa / oferta da tarefa (ver tarefaExtras.ts); telas que as leem contam com elas.
   try { await garantirColunasDaTarefa(db); } catch (e) { console.warn("colunas da tarefa:", e); }
+  // Carteira: coluna `origem` (sync do Metabase x cadastro manual); a tela Carteira grava nela.
+  try { await garantirColunaOrigemDaCarteira(db); } catch (e) { console.warn("origem da carteira:", e); }
   return db;
 }
 

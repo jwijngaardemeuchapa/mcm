@@ -1,11 +1,22 @@
 import { invoke } from "@tauri-apps/api/core";
 import { toast } from "sonner";
-import { readSettings } from "./settings";
+import { readSettings, writeSettings } from "./settings";
 import { ingestTarefas } from "./ingestTarefas";
 import { getDb, uuid } from "./db";
 import { companyMatches } from "./company";
 import { invalidarClienteBook } from "./useClienteInfo";
 import { normalize } from "./normalize";
+import {
+  ajustarGruposAtivos,
+  CARD_CARTEIRA,
+  SUCESSORES_DO_G2,
+  colunasQueFaltam,
+  garantirColunaOrigemDaCarteira,
+  gravarCarteira,
+  lerLinhaDaCarteira,
+  listarGrupos,
+  type EmpresaDaCarteira,
+} from "./carteiraSync";
 import { fmtSP, todayDateISO_SP, tomorrowDateISO_SP } from "./datetime";
 
 export async function sincronizarMetabase(silent = false): Promise<boolean> {
@@ -84,7 +95,17 @@ export async function haDisparoParaAmanha(): Promise<boolean> {
   }
 }
 
-const GRUPOS = ["G1", "G2", "G3", "G4", "G5"];
+// Filtro salvo com "G2" (que deixou de existir) vira os dois sucessores; o analista é avisado uma vez
+// (depois da troca "G2" não está mais no filtro). Vale mesmo no sync silencioso da abertura.
+function migrarFiltroDaCarteira(gruposExistentes: string[]): void {
+  const novos = ajustarGruposAtivos(readSettings().carteiraGruposAtivos ?? [], gruposExistentes);
+  if (!novos) return;
+  writeSettings({ carteiraGruposAtivos: novos });
+  toast.info(
+    `A carteira "G2" deixou de existir: seu filtro passou para ${SUCESSORES_DO_G2.filter((g) => novos.includes(g)).map((g) => `"${g}"`).join(" e ")}. Ajuste no seletor de carteira se precisar.`,
+    { duration: 30_000 },
+  );
+}
 
 export async function sincronizarCarteira(silent = false): Promise<boolean> {
   const s = readSettings();
@@ -100,30 +121,37 @@ export async function sincronizarCarteira(silent = false): Promise<boolean> {
       return false;
     }
     const rows = await invoke<Record<string, unknown>[]>("metabase_query_card", { cardId });
+    const faltando = colunasQueFaltam(rows);
+    if (faltando.length > 0) {
+      if (!silent) toast.error(`O card ${cardId} não trouxe a(s) coluna(s) ${faltando.join(", ")}. O card da carteira é o ${CARD_CARTEIRA}.`);
+      return false;
+    }
+    const empresas = rows.map(lerLinhaDaCarteira).filter((e): e is EmpresaDaCarteira => e !== null);
+    if (empresas.length === 0) {
+      if (!silent) toast.error(`O card ${cardId} não trouxe nenhuma empresa com carteira — nada foi alterado`);
+      return false;
+    }
     const db = await getDb();
     const now = new Date().toISOString();
-    let count = 0;
-    for (const row of rows) {
-      const keys = Object.keys(row);
-      const nameKey = keys.find((k) => /nome\s*fantasia|empresa|raz.o\s*social|company|nome/i.test(k));
-      const cnpjKey = keys.find((k) => /cnpj/i.test(k));
-      const grupoKey = keys.find((k) => /^carteira$/i.test(k));
-      const name = nameKey ? String(row[nameKey] ?? "").trim().replace(/\s+/g, " ") : "";
-      if (!name) continue;
-      const grupoRaw = grupoKey ? String(row[grupoKey] ?? "").trim() : "";
-      const grupo = GRUPOS.includes(grupoRaw) ? grupoRaw : null;
-      const cnpj = cnpjKey ? String(row[cnpjKey] ?? "").trim() || null : null;
-      await db.execute(
-        `INSERT INTO carteira (id, nome_fantasia, cnpj, grupo, created_at) VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(nome_fantasia) DO UPDATE SET cnpj = excluded.cnpj, grupo = COALESCE(excluded.grupo, carteira.grupo)`,
-        [uuid(), name, cnpj, grupo, now],
-      );
-      count++;
+    await garantirColunaOrigemDaCarteira(db);
+    const resultado = await gravarCarteira(db, empresas, now, uuid);
+    if (resultado.sairam.length > 0) {
+      // guarda o que perdeu o grupo, pra dar pra conferir/repor
+      try { localStorage.setItem("carteira_grupos_limpos", JSON.stringify({ quando: now, empresas: resultado.sairam })); } catch { /* noop */ }
     }
+    const gravados = await db.select<{ grupo: string | null }[]>("SELECT grupo FROM carteira");
+    migrarFiltroDaCarteira(listarGrupos(gravados));
     localStorage.setItem("carteira_last_sync", new Date().toISOString());
-    if (!silent) toast.success(`Carteira sincronizada — ${count} empresas`);
+    localStorage.setItem("carteira_sync_card", String(cardId));
+    window.dispatchEvent(new CustomEvent("carteira:changed"));
+    window.dispatchEvent(new CustomEvent("fup:refresh"));
+    if (!silent) {
+      const saidas = resultado.sairam.length > 0 ? ` · ${resultado.sairam.length} ficaram sem grupo (não vieram mais com carteira)` : "";
+      toast.success(`Carteira sincronizada — ${resultado.total} empresas${saidas}`);
+    }
     return true;
-  } catch {
+  } catch (e) {
+    console.warn("sync da carteira:", e);
     if (!silent) toast.error("Erro ao sincronizar carteira");
     return false;
   }
@@ -904,6 +932,9 @@ export async function sincronizarLeadsSaac(silent = false): Promise<boolean> {
 }
 
 export function devesSincronizarCarteira(): boolean {
+  // trocou o card (ex.: 1291 → 1944 numa atualização): sincroniza já, sem esperar a próxima segunda
+  const cardId = readSettings().metabaseCarteiraCardId;
+  if (cardId && localStorage.getItem("carteira_sync_card") !== String(cardId)) return true;
   const last = localStorage.getItem("carteira_last_sync");
   if (!last) return true;
   const lastDate = new Date(last);
