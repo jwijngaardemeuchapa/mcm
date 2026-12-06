@@ -761,7 +761,7 @@ export default function Ajuda() {
               Substitui planilhas isoladas e anotações dispersas por um painel único integrado ao banco de dados em tempo real.
             </p>
           </div>
-          <Badge variant="outline" className="text-xs shrink-0 self-start">v1.0.79</Badge>
+          <Badge variant="outline" className="text-xs shrink-0 self-start">v1.0.80</Badge>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
@@ -775,8 +775,8 @@ export default function Ajuda() {
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-3">
             <Sparkles className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span className="text-xs text-success font-medium leading-relaxed">
-              <strong>v1.0.79 — Novidades:</strong>{" "}
-              <strong>Agrupar iguais</strong>: tarefas do mesmo cliente, endereço e horário (clientes que lançam uma tarefa por chapa) viram um card só, no FUP Dashboard (Cards, Panorama e Timeline) e no BID — as vagas somam e o selo "Grupo" deixa desfazer. <strong>Fase do FUP</strong>: quem confirmou só o PréFUP aparece como "Aguardando FUP" (âmbar) até confirmar o FUP, com "FUP enviado há X" ou "FUP não enviado"; começa sozinha 5 h antes da tarefa e o botão <strong>Resetar PréFUPs</strong> antecipa (não muda confirmação nem fill rate). <strong>BID</strong>: o botão "Busca Chapa" agora aparece em todas as abas do card.
+              <strong>v1.0.80 — Novidades:</strong>{" "}
+              <strong>Carteira atualizada</strong>: agora vem direto da carteira atual de cada empresa no sistema, inclusive empresa sem tarefa no ano. Grupos novos (<strong>G2 - MM</strong>, <strong>CARTEIRA EM MIGRAÇÃO</strong>, G6) aparecem sozinhos no seletor; quem sai de uma carteira perde o grupo. Quem filtrava "G2" passa para os dois grupos novos, com um aviso. A carteira sincroniza sozinha na primeira abertura.
             </span>
           </div>
         )}
@@ -1012,7 +1012,7 @@ export default function Ajuda() {
               <h3 className="font-display font-bold text-lg text-foreground">MCM</h3>
               <p className="text-sm text-muted-foreground">Sistema operacional para gestão de tarefas de alocação de chapas</p>
             </div>
-            <Badge variant="outline" className="text-xs shrink-0">v1.0.79 · {totalModules} módulos</Badge>
+            <Badge variant="outline" className="text-xs shrink-0">v1.0.80 · {totalModules} módulos</Badge>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div className="space-y-3">
@@ -1047,7 +1047,7 @@ export default function Ajuda() {
       </section>
 
       <div className="text-center text-xs text-muted-foreground pt-4">
-        MCM v1.0.79 · © 2026 Wijngaarde Design
+        MCM v1.0.80 · © 2026 Wijngaarde Design
       </div>
     </div>
   );
