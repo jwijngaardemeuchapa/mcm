@@ -1262,7 +1262,7 @@ export default function Integracoes() {
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">
               ID da pergunta — Carteira
-              <span className="ml-1 text-muted-foreground/60">(sync semanal automático às segundas)</span>
+              <span className="ml-1 text-muted-foreground/60">(sincroniza ao abrir o app e de hora em hora)</span>
             </label>
             <div className="flex gap-2 items-center">
               <Input

@@ -16,6 +16,7 @@ import { CarteiraSelector } from "./CarteiraSelector";
 import { useKeyboardNav, type NavShortcut } from "@/lib/useKeyboardNav";
 import { useScheduledFup } from "@/lib/useScheduledFup";
 import { useFupNovosChapas } from "@/lib/fupNovosChapas";
+import { useCarteiraAutoSync } from "@/lib/useCarteiraAutoSync";
 import { AutoFupConfirmDialog } from "./AutoFupConfirmDialog";
 
 const CARTEIRA_SELECTOR_ROUTES = ["/bid", "/dashboard"];
@@ -39,6 +40,7 @@ const NAV_SHORTCUTS: NavShortcut[] = [
 ];
 
 export default function AppLayout() {
+  useCarteiraAutoSync(); // carteira em dia enquanto o app está aberto
   const location = useLocation();
   const showCarteiraSelector = CARTEIRA_SELECTOR_ROUTES.includes(location.pathname);
   const [now, setNow] = useState(new Date());

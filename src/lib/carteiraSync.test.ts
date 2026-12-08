@@ -159,8 +159,23 @@ describe("gravarCarteira", () => {
   it("retorno vazio NUNCA limpa a carteira", async () => {
     antiga("Fica", "G1");
     const r = await gravarCarteira(db, [], AGORA, novoId);
-    expect(r).toEqual({ total: 0, sairam: [] });
+    expect(r).toEqual({ total: 0, sairam: [], alteradas: 0 });
     expect(tabela()["Fica"]).toEqual(["G1", null]);
+  });
+
+  it("sync de hora em hora: sem mudança no card, nada é escrito; muda uma, escreve uma", async () => {
+    const lista = [e("A", "G1", "1"), e("B", "G2 - MM")];
+    expect((await gravarCarteira(db, lista, AGORA, novoId)).alteradas).toBe(2);
+    expect((await gravarCarteira(db, lista, AGORA, novoId)).alteradas).toBe(0);
+    expect((await gravarCarteira(db, [e("A", "G3", "1"), e("B", "G2 - MM")], AGORA, novoId)).alteradas).toBe(1);
+    expect(tabela()["A"]).toEqual(["G3", "metabase"]);
+  });
+
+  it("nome repetido no card (duas unidades) não fica regravando a cada sync", async () => {
+    const lista = [e("Brasa", "G1", "1"), e("Brasa", "G1", "2")];
+    const primeira = await gravarCarteira(db, lista, AGORA, novoId);
+    expect([primeira.total, primeira.alteradas]).toEqual([2, 1]);
+    expect((await gravarCarteira(db, lista, AGORA, novoId)).alteradas).toBe(0);
   });
 
   it("sincronizar duas vezes é estável (sem duplicar nem 'sair' ninguém)", async () => {

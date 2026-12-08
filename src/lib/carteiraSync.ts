@@ -65,6 +65,8 @@ export type ResultadoDaCarteira = {
   total: number;
   /** quem tinha grupo e não veio mais: perdeu o grupo (a linha continua) — guardado pra poder conferir */
   sairam: Array<{ nome: string; grupo: string }>;
+  /** linhas realmente escritas (novas, trocadas de grupo/CNPJ ou que perderam o grupo) */
+  alteradas: number;
 };
 
 /**
@@ -78,25 +80,31 @@ export async function gravarCarteira(
   agora: string,
   novoId: () => string,
 ): Promise<ResultadoDaCarteira> {
-  if (empresas.length === 0) return { total: 0, sairam: [] }; // nunca limpa tudo por um retorno vazio
-  for (const e of empresas) {
+  if (empresas.length === 0) return { total: 0, sairam: [], alteradas: 0 }; // nunca limpa tudo por um retorno vazio
+  // O sync roda a cada hora: compara antes e escreve só o que mudou (menos disputa pelo banco).
+  const atuais = await db.select<{ nome_fantasia: string; cnpj: string | null; grupo: string | null; origem: string | null }[]>(
+    "SELECT nome_fantasia, cnpj, grupo, origem FROM carteira",
+  );
+  const gravado = new Map(atuais.map((r) => [r.nome_fantasia, r]));
+  const porNome = new Map(empresas.map((e) => [e.nome, e])); // nome repetido no card: vale a última
+  let alteradas = 0;
+  for (const e of porNome.values()) {
+    const r = gravado.get(e.nome);
+    if (r && r.origem === "metabase" && r.grupo === e.grupo && (r.cnpj ?? null) === e.cnpj) continue;
     await db.execute(
       `INSERT INTO carteira (id, nome_fantasia, cnpj, grupo, created_at, origem) VALUES (?, ?, ?, ?, ?, 'metabase')
        ON CONFLICT(nome_fantasia) DO UPDATE SET cnpj = excluded.cnpj, grupo = excluded.grupo, origem = 'metabase'`,
       [novoId(), e.nome, e.cnpj, e.grupo, agora],
     );
+    alteradas++;
   }
-  const vieram = new Set(empresas.map((e) => e.nome));
-  const comGrupo = await db.select<{ nome_fantasia: string; grupo: string; origem: string | null }[]>(
-    "SELECT nome_fantasia, grupo, origem FROM carteira WHERE grupo IS NOT NULL AND grupo != ''",
-  );
   const sairam: ResultadoDaCarteira["sairam"] = [];
-  for (const r of comGrupo) {
-    if (r.origem === "manual" || vieram.has(r.nome_fantasia)) continue;
+  for (const r of atuais) {
+    if (!r.grupo || r.origem === "manual" || porNome.has(r.nome_fantasia)) continue;
     await db.execute("UPDATE carteira SET grupo = NULL WHERE nome_fantasia = ?", [r.nome_fantasia]);
     sairam.push({ nome: r.nome_fantasia, grupo: r.grupo });
   }
-  return { total: empresas.length, sairam };
+  return { total: empresas.length, sairam, alteradas: alteradas + sairam.length };
 }
 
 /** Grupos que existem na carteira (mais os que o filtro ainda cita), em ordem alfabética. */

@@ -28,7 +28,7 @@ vi.mock("./db", () => {
 vi.mock("./ingestTarefas", () => ({ ingestTarefas: vi.fn() }));
 vi.mock("./useClienteInfo", () => ({ invalidarClienteBook: vi.fn() }));
 
-import { devesSincronizarCarteira, sincronizarCarteira } from "./metabaseSync";
+import { devesSincronizarCarteira, erroDoSyncDaCarteira, sincronizarCarteira } from "./metabaseSync";
 import { readSettings, writeSettings } from "./settings";
 
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
@@ -121,6 +121,51 @@ describe("sincronizarCarteira com o card 1944", () => {
     h.linhas = [doCard("Só sem carteira", "Sem carteira")];
     expect(await sincronizarCarteira(false)).toBe(false);
     expect(grupos()).toEqual({ Fica: "G1" });
+  });
+
+  it("vale de hora em hora (antes era só às segundas): 30 min depois não, 61 min depois sim", async () => {
+    await sincronizarCarteira(true);
+    expect(devesSincronizarCarteira()).toBe(false);
+    localStorage.setItem("carteira_last_sync", new Date(Date.now() - 30 * 60_000).toISOString());
+    expect(devesSincronizarCarteira()).toBe(false);
+    localStorage.setItem("carteira_last_sync", new Date(Date.now() - 61 * 60_000).toISOString());
+    expect(devesSincronizarCarteira()).toBe(true);
+  });
+
+  it("falha no sync silencioso fica registrada com o motivo, e some quando um sync dá certo", async () => {
+    h.invoke.mockImplementation(async (cmd: string) => {
+      if (cmd === "metabase_status") return { configured: true };
+      throw "Metabase retornou 403 ao consultar a pergunta 1944";
+    });
+    expect(await sincronizarCarteira(true)).toBe(false);
+    expect(erroDoSyncDaCarteira()?.mensagem).toContain("403");
+    expect(h.erro).not.toHaveBeenCalled(); // silencioso não incomoda com toast
+    h.invoke.mockImplementation(async (cmd: string) => (cmd === "metabase_status" ? { configured: true } : h.linhas));
+    expect(await sincronizarCarteira(true)).toBe(true);
+    expect(erroDoSyncDaCarteira()).toBeNull();
+  });
+
+  it("sync sem mudança não manda as telas recarregarem", async () => {
+    await sincronizarCarteira(true);
+    const recarregar = vi.fn();
+    window.addEventListener("fup:refresh", recarregar);
+    await sincronizarCarteira(true);
+    window.removeEventListener("fup:refresh", recarregar);
+    expect(recarregar).not.toHaveBeenCalled();
+  });
+
+  it("pedidos simultâneos (boot + temporizador + botão) rodam um de cada vez", async () => {
+    let ativos = 0;
+    let maximo = 0;
+    h.invoke.mockImplementation(async (cmd: string) => {
+      if (cmd === "metabase_status") return { configured: true };
+      maximo = Math.max(maximo, ++ativos);
+      await new Promise((r) => setTimeout(r, 5));
+      ativos--;
+      return h.linhas;
+    });
+    await Promise.all([sincronizarCarteira(true), sincronizarCarteira(true), sincronizarCarteira(false)]);
+    expect(maximo).toBe(1);
   });
 
   it("depois da troca de card sincroniza na próxima abertura, sem esperar a segunda-feira", async () => {

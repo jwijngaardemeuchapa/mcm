@@ -107,7 +107,35 @@ function migrarFiltroDaCarteira(gruposExistentes: string[]): void {
   );
 }
 
-export async function sincronizarCarteira(silent = false): Promise<boolean> {
+/** Intervalo do sync automático da carteira (ao abrir o app e enquanto ele fica aberto). */
+export const MINUTOS_ENTRE_SYNCS_DA_CARTEIRA = 60;
+const CHAVE_ERRO_CARTEIRA = "carteira_sync_erro";
+
+/** Última falha do sync da carteira (some quando um sync dá certo) — o automático é silencioso, isto aparece na tela. */
+export function erroDoSyncDaCarteira(): { quando: string; mensagem: string } | null {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_ERRO_CARTEIRA) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function falhaDaCarteira(mensagem: string, silent: boolean): false {
+  try { localStorage.setItem(CHAVE_ERRO_CARTEIRA, JSON.stringify({ quando: new Date().toISOString(), mensagem })); } catch { /* noop */ }
+  window.dispatchEvent(new CustomEvent("carteira:sync"));
+  if (!silent) toast.error(mensagem);
+  return false;
+}
+
+let filaDaCarteira: Promise<boolean> = Promise.resolve(true);
+
+/** Um sync por vez (abertura, temporizador e botão podem coincidir). */
+export function sincronizarCarteira(silent = false): Promise<boolean> {
+  filaDaCarteira = filaDaCarteira.catch(() => false).then(() => executarSyncDaCarteira(silent));
+  return filaDaCarteira;
+}
+
+async function executarSyncDaCarteira(silent: boolean): Promise<boolean> {
   const s = readSettings();
   const cardId = s.metabaseCarteiraCardId;
   if (!cardId) {
@@ -123,13 +151,11 @@ export async function sincronizarCarteira(silent = false): Promise<boolean> {
     const rows = await invoke<Record<string, unknown>[]>("metabase_query_card", { cardId });
     const faltando = colunasQueFaltam(rows);
     if (faltando.length > 0) {
-      if (!silent) toast.error(`O card ${cardId} não trouxe a(s) coluna(s) ${faltando.join(", ")}. O card da carteira é o ${CARD_CARTEIRA}.`);
-      return false;
+      return falhaDaCarteira(`O card ${cardId} não trouxe a(s) coluna(s) ${faltando.join(", ")}. O card da carteira é o ${CARD_CARTEIRA}.`, silent);
     }
     const empresas = rows.map(lerLinhaDaCarteira).filter((e): e is EmpresaDaCarteira => e !== null);
     if (empresas.length === 0) {
-      if (!silent) toast.error(`O card ${cardId} não trouxe nenhuma empresa com carteira — nada foi alterado`);
-      return false;
+      return falhaDaCarteira(`O card ${cardId} não trouxe nenhuma empresa com carteira — nada foi alterado`, silent);
     }
     const db = await getDb();
     const now = new Date().toISOString();
@@ -143,8 +169,13 @@ export async function sincronizarCarteira(silent = false): Promise<boolean> {
     migrarFiltroDaCarteira(listarGrupos(gravados));
     localStorage.setItem("carteira_last_sync", new Date().toISOString());
     localStorage.setItem("carteira_sync_card", String(cardId));
-    window.dispatchEvent(new CustomEvent("carteira:changed"));
-    window.dispatchEvent(new CustomEvent("fup:refresh"));
+    localStorage.removeItem(CHAVE_ERRO_CARTEIRA);
+    window.dispatchEvent(new CustomEvent("carteira:sync"));
+    // só recarrega as telas quando algo mudou (o sync roda a cada hora)
+    if (resultado.alteradas > 0) {
+      window.dispatchEvent(new CustomEvent("carteira:changed"));
+      window.dispatchEvent(new CustomEvent("fup:refresh"));
+    }
     if (!silent) {
       const saidas = resultado.sairam.length > 0 ? ` · ${resultado.sairam.length} ficaram sem grupo (não vieram mais com carteira)` : "";
       toast.success(`Carteira sincronizada — ${resultado.total} empresas${saidas}`);
@@ -152,8 +183,7 @@ export async function sincronizarCarteira(silent = false): Promise<boolean> {
     return true;
   } catch (e) {
     console.warn("sync da carteira:", e);
-    if (!silent) toast.error("Erro ao sincronizar carteira");
-    return false;
+    return falhaDaCarteira(`Erro ao sincronizar carteira: ${e instanceof Error ? e.message : String(e)}`, silent);
   }
 }
 
@@ -937,15 +967,9 @@ export function devesSincronizarCarteira(): boolean {
   if (cardId && localStorage.getItem("carteira_sync_card") !== String(cardId)) return true;
   const last = localStorage.getItem("carteira_last_sync");
   if (!last) return true;
-  const lastDate = new Date(last);
-  const now = new Date();
-  // Encontra a última segunda-feira
-  const dayOfWeek = now.getDay(); // 0=dom, 1=seg...
-  const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-  const lastMonday = new Date(now);
-  lastMonday.setDate(now.getDate() - daysSinceMonday);
-  lastMonday.setHours(0, 0, 0, 0);
-  return lastDate < lastMonday;
+  // antes era semanal (segundas) e a operação mexe nas carteiras no meio da semana
+  const passados = Date.now() - new Date(last).getTime();
+  return !(passados >= 0 && passados < MINUTOS_ENTRE_SYNCS_DA_CARTEIRA * 60_000);
 }
 
 /**

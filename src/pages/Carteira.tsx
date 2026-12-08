@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Upload, Trash2, Search, Plus, Eye, EyeOff, Info, Pin, PinOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { fmtDateTime } from "@/lib/datetime";
-import { sincronizarCarteira } from "@/lib/metabaseSync";
+import { erroDoSyncDaCarteira, sincronizarCarteira } from "@/lib/metabaseSync";
 import { listarGrupos } from "@/lib/carteiraSync";
 import { normalize } from "@/lib/normalize";
 
@@ -34,6 +34,7 @@ export default function Carteira() {
   const [carteirasSyncing, setCarteirasSyncing] = useState(false);
   const [carteiraLastSync, setCarteiraLastSync] = useState<string | null>(() => localStorage.getItem("carteira_last_sync"));
   const fileRef = useRef<HTMLInputElement>(null);
+  const [erroSync, setErroSync] = useState(erroDoSyncDaCarteira);
 
   async function load() {
     try {
@@ -83,6 +84,19 @@ export default function Carteira() {
   }
 
   useEffect(() => { load(); loadHidden(); }, []);
+
+  // sync automático (silencioso) terminou com a tela aberta: atualiza lista, horário e aviso de falha
+  useEffect(() => {
+    const aoSincronizar = () => {
+      setErroSync(erroDoSyncDaCarteira());
+      setCarteiraLastSync(localStorage.getItem("carteira_last_sync"));
+      setGruposAtivos(readSettings().carteiraGruposAtivos ?? []);
+      load();
+    };
+    window.addEventListener("carteira:sync", aoSincronizar);
+    return () => window.removeEventListener("carteira:sync", aoSincronizar);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toggleGrupo(g: string) {
     const next = gruposAtivos.includes(g)
@@ -409,6 +423,11 @@ export default function Carteira() {
             </div>
           </div>
         </div>
+        {erroSync && (
+          <div role="alert" className="px-4 py-2 border-b border-border bg-destructive/5 text-xs text-destructive">
+            A última sincronização com o Metabase falhou ({fmtDateTime(erroSync.quando)}): {erroSync.mensagem}
+          </div>
+        )}
         {rows.length === 0 ? (
           <div className="p-8 flex items-center justify-center gap-4 flex-wrap">
             <span className="text-sm text-foreground">Carteira vazia.</span>
