@@ -26,7 +26,7 @@ export function GrupoBadge({ grupo, onDesfazer, sobreCor = false }: Props) {
         <button
           type="button"
           onClick={(e) => e.stopPropagation()}
-          title="Tarefas do mesmo cliente, endereço e horário reunidas num card. Clique pra ver quais."
+          title="Tarefas do mesmo cliente, endereço, horário e tipo de trabalho reunidas num card. Clique pra ver quais."
           className={`inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded border shrink-0 transition-colors ${
             sobreCor
               ? "border-white/40 bg-white/20 text-white hover:bg-white/30"
@@ -40,7 +40,7 @@ export function GrupoBadge({ grupo, onDesfazer, sobreCor = false }: Props) {
       <PopoverContent align="start" className="w-80 space-y-3" onClick={(e) => e.stopPropagation()}>
         <div>
           <p className="text-sm font-semibold text-foreground">{n} tarefas neste card</p>
-          <p className="text-xs text-muted-foreground">Mesmo cliente, endereço e horário. Os chapas aparecem juntos; cada um segue ligado à própria tarefa.</p>
+          <p className="text-xs text-muted-foreground">Mesmo cliente, endereço, horário e tipo de trabalho. Os chapas aparecem juntos; cada um segue ligado à própria tarefa.</p>
         </div>
         <ul className="space-y-1">
           {grupo.membros.map((m) => (

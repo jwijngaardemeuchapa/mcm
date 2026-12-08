@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LinkTarefa } from "@/components/LinkTarefa";
 import { useNavigate } from "react-router-dom";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as XLSX from "xlsx";
@@ -64,7 +65,7 @@ import {
   naJanelaAutomaticaDoFup,
 } from "@/lib/faseFup";
 import { useVersaoDaFaseFup } from "@/lib/useFaseFup";
-import { idTarefaDoChapa } from "@/lib/agrupamentoTarefas";
+import { ehGrupo, idTarefaDoChapa } from "@/lib/agrupamentoTarefas";
 import { linhaTipoRemessaPlanilha } from "@/lib/tarefaExtras";
 import { setActiveTaskNav } from "@/lib/taskNav";
 import { formatCpf } from "@/lib/normalize";
@@ -947,6 +948,7 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
               {realChapas.map((c) => (
                 <CompactChapaRow
                   key={c.id}
+                  mostrarTarefa={ehGrupo(task)}
                   faseFup={faseFup}
                   c={c}
                   selected={selectedKey === c.id}
@@ -1378,6 +1380,8 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
 }
 
 type CompactChapaRowProps = {
+  /** card de grupo: cada chapa mostra o link da tarefa dele */
+  mostrarTarefa?: boolean;
   /** a tarefa está na fase do FUP: quem confirmou só o PréFUP aparece "Aguardando FUP" (âmbar) */
   faseFup?: boolean;
   c: TaskWithChapas["chapas"][number];
@@ -1398,6 +1402,7 @@ type CompactChapaRowProps = {
 // componente pai (regra dos hooks). Mesmo motivo/estrutura do ChapaRowView
 // em TaskCard.tsx (Cards) — segue o mesmo padrão aqui.
 function CompactChapaRow({
+  mostrarTarefa = false,
   faseFup = false,
   c,
   selected,
@@ -1457,6 +1462,7 @@ function CompactChapaRow({
           <p className={`text-[13px] truncate flex items-center gap-1.5 ${selected ? "font-semibold" : "font-medium"} ${c.status_contato === "removido" ? "line-through" : ""}`}>
             {chapaHasUnread && <UnreadDot title="Mensagem nova no Umbler" />}
             <span className="truncate">{c.nome_chapa}</span>
+            {mostrarTarefa && <LinkTarefa id={taskSnap.id_tarefa} />}
           </p>
           <p className={`text-[11px] truncate flex items-center gap-1 font-medium ${meta.text}`}>
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}`} />

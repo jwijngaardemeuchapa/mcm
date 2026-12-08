@@ -1395,7 +1395,7 @@ export default function Dashboard() {
                 : "text-muted-foreground hover:text-foreground"
             }`}
             onClick={alternarAgrupar}
-            title="Junta num card só as tarefas do mesmo cliente, endereço e horário (clientes que lançam uma tarefa por chapa)"
+            title="Junta num card só as tarefas do mesmo cliente, endereço, horário e tipo de trabalho (clientes que lançam uma tarefa por chapa)"
           >
             <Layers className="h-3.5 w-3.5" />
             Agrupar iguais

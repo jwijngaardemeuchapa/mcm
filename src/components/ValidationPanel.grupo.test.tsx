@@ -108,3 +108,24 @@ describe("ValidationPanel — card de grupo", () => {
     expect(updates().every((u) => u.sql.includes("validacao_recebida"))).toBe(true);
   });
 });
+
+describe("ValidationPanel — link da tarefa de cada chapa", () => {
+  const comTarefa = chapas.map((c, i) => ({ ...c, id_tarefa: 100 + i }));
+  const montar = (extra: Partial<React.ComponentProps<typeof ValidationPanel>>) => {
+    render(
+      <ValidationPanel id_tarefa={100} chapas={comTarefa} validacao_status="pendente" data_validacao_recebida={null} data_upload_meu_chapa={null} obs_validacao={null} onRefresh={() => {}} {...extra} />,
+    );
+    if (!screen.queryByText("Ana")) fireEvent.click(screen.getByText(/Validações/));
+  };
+  const links = () => screen.queryAllByRole("link").map((a) => a.getAttribute("href"));
+
+  it("no card de grupo cada chapa aponta pra tarefa DELE", () => {
+    montar({ membros });
+    expect(links()).toEqual([100, 101, 102].map((id) => "https://app.meu-chapa.com/admin/edit-task/" + id));
+  });
+
+  it("fora de grupo não repete link por chapa", () => {
+    montar({});
+    expect(links()).toEqual([]);
+  });
+});

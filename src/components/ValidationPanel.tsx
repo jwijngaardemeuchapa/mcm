@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { LinkTarefa } from "@/components/LinkTarefa";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +21,8 @@ import { useUndoActions } from "@/lib/undo";
 
 type Chapa = {
   id: string;
+  /** no card de grupo, a tarefa de origem do chapa */
+  id_tarefa?: number;
   nome_chapa: string | null;
   status_contato: string;
   validacao_presenca?: string | null;
@@ -275,7 +278,10 @@ export function ValidationPanel({
                     key={c.id}
                     className="flex items-center gap-2 flex-wrap bg-card rounded-md px-3 py-2 border border-border"
                   >
-                    <div className="flex-1 min-w-[160px] text-sm font-medium">{c.nome_chapa}</div>
+                    <div className="flex-1 min-w-[160px] text-sm font-medium flex items-center gap-1.5">
+                      {c.nome_chapa}
+                      {!!membros && membros.length > 1 && c.id_tarefa != null && <LinkTarefa id={c.id_tarefa} />}
+                    </div>
                     <div className="flex gap-1.5">
                       <Button
                         size="sm"

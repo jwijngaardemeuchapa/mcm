@@ -275,3 +275,27 @@ describe("agruparTarefasSimples (BID)", () => {
     expect(r.map((t) => [t.id_tarefa, t.grupo?.ids ?? null])).toEqual([[1, [1, 3]], [2, null]]);
   });
 });
+
+describe("só agrupa o mesmo tipo de trabalho", () => {
+  it("tipos diferentes ficam em cards separados; iguais se juntam (ignora caixa e acento)", () => {
+    const saida = agrupar([
+      card(1, { tipo_trabalho: "Descarga" }),
+      card(2, { tipo_trabalho: "DESCARGA " }),
+      card(3, { tipo_trabalho: "Separação" }),
+      card(4, { tipo_trabalho: "separacao" }),
+      card(5, { tipo_trabalho: "Carga" }),
+    ]);
+    expect(saida.map(idsDoCard)).toEqual([[1, 2], [3, 4], [5]]);
+  });
+
+  it("sem tipo informado só junta com quem também está sem", () => {
+    const saida = agrupar([card(1, { tipo_trabalho: null }), card(2, { tipo_trabalho: "Descarga" }), card(3)]);
+    expect(saida.map(idsDoCard)).toEqual([[1, 3], [2]]);
+  });
+
+  it("vale também no BID", () => {
+    const t = (id: number, tipo: string) => ({ id_tarefa: id, empresa: "A", data_tarefa: "2026-11-25T09:00:00-03:00", cidade_uf: "Campinas/SP", status_tarefa: "Aberto", quantidade_chapas: 1, tipo_trabalho: tipo });
+    const saida = agruparTarefasSimples([t(1, "Carga"), t(2, "Descarga"), t(3, "Carga")], new Set<number>());
+    expect(saida.map(idsDoCard)).toEqual([[1, 3], [2]]);
+  });
+});

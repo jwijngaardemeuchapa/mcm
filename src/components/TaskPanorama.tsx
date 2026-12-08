@@ -301,7 +301,7 @@ function PanoramaRow({
           </span>
           {task.grupo && (
             <span
-              title={`${task.grupo.ids.length} tarefas do mesmo cliente, endereço e horário reunidas (${task.grupo.ids.map((i) => "#" + i).join(", ")})`}
+              title={`${task.grupo.ids.length} tarefas do mesmo cliente, endereço, horário e tipo reunidas (${task.grupo.ids.map((i) => "#" + i).join(", ")})`}
               className="inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded border border-info/40 bg-info/10 text-info shrink-0"
             >
               <Layers className="h-3 w-3" aria-hidden="true" />

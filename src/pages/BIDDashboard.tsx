@@ -1,3 +1,4 @@
+import { LinkTarefa } from "@/components/LinkTarefa";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -634,7 +635,7 @@ function BidTaskCard({
   // sync atual), ver LESSONS/handoff.
   const [novoPhoneSet, setNovoPhoneSet] = useState<Set<string>>(new Set());
   const [leadsSaacPhoneSet, setLeadsSaacPhoneSet] = useState<Set<string>>(new Set());
-  const [allOccupiedChapas, setAllOccupiedChapas] = useState<{ nome_norm: string; empresa: string }[]>([]);
+  const [allOccupiedChapas, setAllOccupiedChapas] = useState<{ nome_norm: string; empresa: string; id_tarefa: number }[]>([]);
   const [blockedTipoFilter, setBlockedTipoFilter] = useState("__all__");
   const [blockedTipos, setBlockedTipos] = useState<string[]>([]);
   const [blockedMotivoFilter, setBlockedMotivoFilter] = useState("__all__");
@@ -876,8 +877,8 @@ function BidTaskCard({
             WHERE substr(t.data_tarefa, 1, 10) = ? AND c.status_contato != 'removido'
             AND c.telefone_chapa IS NOT NULL AND c.telefone_chapa != ''
           `, [taskDate]),
-          db.select<{ nome_norm: string; empresa: string }[]>(`
-            SELECT LOWER(TRIM(c.nome_chapa)) as nome_norm, t.empresa
+          db.select<{ nome_norm: string; empresa: string; id_tarefa: number }[]>(`
+            SELECT LOWER(TRIM(c.nome_chapa)) as nome_norm, t.empresa, t.id_tarefa
             FROM chapas c
             JOIN tarefas t ON c.id_tarefa = t.id_tarefa
             WHERE substr(t.data_tarefa, 1, 10) = ? AND c.status_contato != 'removido'
@@ -1996,7 +1997,7 @@ function BidTaskCard({
           })()}
           {task.grupo && (
             <span
-              title={`${task.grupo.ids.length} tarefas do mesmo cliente, endereço e horário reunidas (${task.grupo.ids.map((i) => "#" + i).join(", ")}). As vagas somam.`}
+              title={`${task.grupo.ids.length} tarefas do mesmo cliente, endereço, horário e tipo reunidas (${task.grupo.ids.map((i) => "#" + i).join(", ")}). As vagas somam.`}
               className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border border-info/40 bg-info/10 text-info shrink-0"
             >
               <Layers className="h-2.5 w-2.5" aria-hidden="true" />
@@ -3204,8 +3205,8 @@ function BidTaskCard({
                     </p>
                     <div className="flex flex-wrap gap-x-4 gap-y-0.5">
                       {allOccupiedChapas.map((c, i) => (
-                        <span key={i} className="text-xs text-muted-foreground opacity-60 capitalize">
-                          {c.nome_norm} <span className="text-[10px] opacity-70">· {c.empresa}</span>
+                        <span key={i} className="inline-flex items-center gap-1 text-xs text-muted-foreground opacity-80 capitalize">
+                          {c.nome_norm} <span className="text-[10px] opacity-70">· {c.empresa}</span> <LinkTarefa id={c.id_tarefa} />
                         </span>
                       ))}
                     </div>
@@ -3873,7 +3874,7 @@ export default function BIDDashboard() {
                 type="button"
                 aria-pressed={agruparAtivo}
                 onClick={alternarAgrupar}
-                title="Junta num card só as tarefas do mesmo cliente, endereço e horário (clientes que lançam uma tarefa por chapa). As vagas somam."
+                title="Junta num card só as tarefas do mesmo cliente, endereço, horário e tipo de trabalho (clientes que lançam uma tarefa por chapa). As vagas somam."
                 className={`h-9 px-3 inline-flex items-center gap-1.5 rounded-md border text-xs transition-colors ${
                   agruparAtivo
                     ? "bg-info/15 text-info border-info/40 hover:bg-info/25"

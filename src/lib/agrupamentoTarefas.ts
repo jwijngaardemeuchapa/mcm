@@ -1,8 +1,8 @@
-// Agrupamento de tarefas do mesmo endereço e horário.
+// Agrupamento de tarefas do mesmo endereço, horário e tipo de trabalho.
 //
 // Alguns clientes lançam UMA tarefa por chapa em vez de uma tarefa com várias vagas. Na tela
 // isso vira dezenas de cards de 1 vaga cada. Aqui as tarefas do mesmo cliente + mesmo endereço +
-// mesmo horário viram UM card "de grupo", com os chapas de todas as tarefas juntos.
+// mesmo horário + mesmo tipo de trabalho viram UM card "de grupo", com os chapas de todas as tarefas juntos.
 //
 // É só apresentação: as listas "cruas" (alarmes, notificações, exportações) continuam por tarefa.
 // Cada chapa mantém o `id_tarefa` da tarefa de origem — é com ele que o app grava confirmação,
@@ -18,7 +18,7 @@ const ORDEM_VALIDACAO = ["aguardando", "pendente", "validacao_recebida", "subido
 type Chapa = { id: string; id_tarefa?: number } & Record<string, unknown>;
 type Disparo = { data_disparo: string } & Record<string, unknown>;
 
-/** O mínimo pra decidir se duas tarefas são "a mesma": cliente, endereço, horário e status. */
+/** O mínimo pra decidir se duas tarefas são "a mesma": cliente, endereço, horário, tipo de trabalho e status. */
 export type ChaveAgrupavel = {
   data_tarefa: string;
   empresa: string;
@@ -26,6 +26,8 @@ export type ChaveAgrupavel = {
   status_tarefa: string;
   /** vínculo tarefa→endereço (Metabase). Sem ele, o endereço é a cidade. */
   endereco_id?: string | null;
+  /** tarefa sem tipo informado só se junta com outra também sem tipo */
+  tipo_trabalho?: string | null;
 };
 
 /** O que o agrupamento precisa saber de um card. O card do Dashboard (TaskWithChapas) cabe aqui. */
@@ -61,13 +63,14 @@ export type InfoGrupo<T> = {
 
 export type CardDeGrupo<T extends CardAgrupavel> = T & { grupo: InfoGrupo<T> };
 
-/** Tarefa do mesmo cliente + endereço + horário (+ "em análise" separado das aprovadas). */
+/** Tarefa do mesmo cliente + endereço + horário + tipo (+ "em análise" separado das aprovadas). */
 export function chaveDeAgrupamento(t: ChaveAgrupavel): string {
   const empresa = normalize(t.empresa ?? "").replace(/\s+/g, " ").trim();
   const endereco = t.endereco_id ? `end:${t.endereco_id}` : `cid:${normalize(t.cidade_uf ?? "").replace(/\s+/g, " ").trim()}`;
   const quando = fmtSP(t.data_tarefa, "yyyy-MM-dd HH:mm");
+  const tipo = normalize(t.tipo_trabalho ?? "").replace(/\s+/g, " ").trim();
   const analise = estaEmAnalise(t) ? "analise" : "ok";
-  return [empresa, endereco, quando, analise].join("|");
+  return [empresa, endereco, quando, tipo, analise].join("|");
 }
 
 export const ehGrupo = (t: { grupo?: unknown }): boolean => !!t.grupo;

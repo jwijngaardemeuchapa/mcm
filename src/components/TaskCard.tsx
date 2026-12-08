@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
+import { LinkTarefa } from "@/components/LinkTarefa";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import {
@@ -103,7 +104,7 @@ import {
 import { useVersaoDaFaseFup } from "@/lib/useFaseFup";
 import { TarefaInfo } from "@/components/TarefaInfo";
 import { GrupoBadge } from "@/components/GrupoBadge";
-import { idTarefaDoChapa, idsDoCard } from "@/lib/agrupamentoTarefas";
+import { ehGrupo, idTarefaDoChapa, idsDoCard } from "@/lib/agrupamentoTarefas";
 import { estaEmAnalise } from "@/lib/emAnalise";
 import { linhaTipoRemessaPlanilha } from "@/lib/tarefaExtras";
 
@@ -1270,6 +1271,7 @@ Precisamos de 1 substituto para esta tarefa.`;
                 key={c.id}
                 chapa={c}
                 taskId={idTarefaDoChapa(c, task)}
+                mostrarTarefa={ehGrupo(task)}
                 taskSnap={{ id_tarefa: idTarefaDoChapa(c, task), data_tarefa: task.data_tarefa, empresa: fupEmpresa }}
                 faseFup={faseFup}
                 newChapaKeys={newChapaKeys}
@@ -1899,6 +1901,8 @@ Precisamos de 1 substituto para esta tarefa.`;
 type RowProps = {
   chapa: TaskWithChapas["chapas"][number];
   taskId: number;
+  /** card de grupo: cada chapa mostra o link da tarefa dele */
+  mostrarTarefa?: boolean;
   taskSnap: TaskSnap;
   /** a tarefa está na fase do FUP: quem confirmou só o PréFUP aparece "Aguardando FUP" (âmbar) */
   faseFup?: boolean;
@@ -1922,6 +1926,7 @@ type RowProps = {
 function ChapaRowView({
   chapa,
   taskId,
+  mostrarTarefa = false,
   taskSnap,
   faseFup = false,
   newChapaKeys,
@@ -2059,6 +2064,7 @@ function ChapaRowView({
             >
               {chapa.nome_chapa.toLowerCase()}
             </button>
+            {mostrarTarefa && <LinkTarefa id={taskId} />}
             {conf && conf.participacoes >= CONFIABILIDADE_MIN_PARTICIPACOES && (
               <Tooltip>
                 <TooltipTrigger asChild>
