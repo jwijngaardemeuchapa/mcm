@@ -2551,3 +2551,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Summary:** A chave do agrupamento passou a incluir `tipo_trabalho` (sem tipo só junta com sem tipo). Novo `LinkTarefa`: no card de grupo cada chapa mostra a tarefa dele (Cards, painel do Panorama/Timeline e Validações); no BID, a lista "Alocados em outras tarefas" também ganhou o link.
 **Files changed:** `src/lib/agrupamentoTarefas.ts`, novo `src/components/LinkTarefa.tsx`, `src/components/{TaskCard,TaskDetailPanel,ValidationPanel,GrupoBadge,TaskPanorama}.tsx`, `src/pages/{BIDDashboard,Dashboard}.tsx` + testes.
 **Next:** sem push e sem release (aguardar aprovação).
+
+## 2026-12-08 — Release v1.0.82 (main)
+
+**Actor:** Jeremiah | **Agent:** sonnet
+**Commits:** 5bf9f58 (FUP por empresas visíveis), a22ebfc (grupo por tipo e link), b762a5f (bump), fabe752 (latest.json)
+**Summary:** Publicada a **main v1.0.82** ("pode fazer o release"). Leva: FUP automático só para as empresas visíveis no dashboard; grupo só com o mesmo tipo de trabalho; link da tarefa em cada chapa do grupo e nos ocupados do BID. 566 testes, typecheck 14. Assinatura manual; release com `.exe` + `.sig`; verificado: raw latest.json 200 na versão 1.0.82, assinatura igual ao .sig local, instalador 302 → 200 com o mesmo tamanho do local.
+**Files changed:** `src-tauri/tauri.conf.json`, `src/pages/Ajuda.tsx`, `latest.json`
+**Next:** validar em uso real (FUP automático com filtro de empresa/empresa oculta; links do grupo). Pendente separado: alerta de vaga em aberto procura "Em Aberto" em vez de "Aberto". Beta NÃO lançada.

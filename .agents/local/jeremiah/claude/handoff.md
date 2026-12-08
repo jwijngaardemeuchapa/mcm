@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-08 (mais recente):** **main v1.0.82 PUBLICADA, assinada e verificada** (substitui as notas "SEM push e SEM release" logo abaixo): FUP automático só para empresas visíveis; grupo só do mesmo tipo de trabalho; link da tarefa em cada chapa. Main sincronizada com o GitHub. Aguardando validação em uso real. Beta não lançada (commits só locais).
+
+---
+
 **ATUALIZAÇÃO 2026-12-08 (mais recente):** em `main`, SEM push e SEM release: grupo só com o mesmo tipo de trabalho; link da tarefa em cada chapa do grupo e nos "ocupados" do BID.
 
 ---
