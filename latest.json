@@ -1,11 +1,11 @@
 {
-  "version": "1.0.81",
-  "notes": "Seção \"Em análise\" agora aparece: mostra as tarefas Aguardando Aprovação (as sem chapa saem da lista principal). Essas tarefas ficam sem cor de urgência e o BID avisa que não foram aprovadas. Carteira sincroniza ao abrir o app e de hora em hora (antes só às segundas); se falhar, a tela Carteira mostra o motivo.",
-  "pub_date": "2026-12-08T14:16:28Z",
+  "version": "1.0.82",
+  "notes": "FUP automático sai só para as empresas visíveis no dashboard (carteira selecionada, sem as ocultas e respeitando o filtro de empresa). Tarefas agrupadas só se juntam quando o tipo de trabalho também é o mesmo, e cada chapa do grupo mostra o link da tarefa em que está.",
+  "pub_date": "2026-12-08T18:15:42Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFJGQjJRVzcxdi9XbGdkNFBlWGliMzdyeTR0dUs2MkxQL282OVRiS3A1dTE0bU91UmVnNFNLNVVxa1N1dXpTMWltRUtmbFBlM0kwUXB3LzRlSW1SNVFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzM5MzMzCWZpbGU6TUNNXzEuMC44MV94NjQtc2V0dXAuZXhlCjRrQVc1UlhUc01mb3RyWUU1NkVkZC90UlB5c29YV0V4SUJlNFA5UTdGajVPMldRYVJMQ013OEgrMGRmeGZBKzJpY1NmNFozMDJ1UUhiZzV2ZTRGL0J3PT0K",
-      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.81/MCM_1.0.81_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFMwNEpLMFU2NVlHd1YzYjBGL1pLbHJFbHgrL1BRMHRjUVdiekQ3dTdCYjlZbmhXUEFTbXd1VGl4Rm0xS3l3VjIvM0ltbUxQS3VySGZVNVFBajdiM3dBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzUzNjk4CWZpbGU6TUNNXzEuMC44Ml94NjQtc2V0dXAuZXhlClFnYXYyWHRjWkdrUWJyODVadE9XWDU1QjJkVmkwaFRTOU54cHlyYU81UzNBQnJXNlAxSjVrWW5iOHJnWHdvZmxLWlBSYUJWaWo0MGpXVWJjOEJPRENBPT0K",
+      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.82/MCM_1.0.82_x64-setup.exe"
     }
   }
 }
