@@ -73,7 +73,7 @@ export function EmAnaliseSection({ tarefas, onAbrir }: Props) {
             </span>
           </span>
           <span className="block text-xs text-muted-foreground">
-            Tarefas com status “Em Análise”, da mais próxima para a mais distante. Saem daqui quando o status muda.
+            Tarefas “Aguardando Aprovação”, da mais próxima para a mais distante. Saem daqui quando forem aprovadas.
           </span>
         </span>
         <ChevronDown

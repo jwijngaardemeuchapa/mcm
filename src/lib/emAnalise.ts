@@ -4,7 +4,11 @@ import { dataSP, somaDiasISO } from "./datetime";
 // diante, da mais próxima pra mais distante (quem vence primeiro pede decisão
 // primeiro). Regra pura, sem imports de tela — o Dashboard e o teste usam a mesma.
 
-export const STATUS_EM_ANALISE = "Em Análise";
+// O sistema chama de "Aguardando Aprovação" (core_api.WorkStatus 8) a tarefa que a operação chama de
+// "em análise": pedido ainda não aprovado. O status "Em Análise" não existe no banco — por isso a seção
+// nunca aparecia. Segue aceito por segurança (dado importado de planilha).
+export const STATUS_EM_ANALISE = "Aguardando Aprovação";
+const STATUS_DA_ANALISE = new Set([STATUS_EM_ANALISE, "Em Análise"]);
 
 export type TarefaEmAnalise = {
   id_tarefa: number;
@@ -16,7 +20,7 @@ export type TarefaEmAnalise = {
   chapas?: unknown[];
 };
 
-export const estaEmAnalise = (t: { status_tarefa?: string | null }): boolean => t.status_tarefa === STATUS_EM_ANALISE;
+export const estaEmAnalise = (t: { status_tarefa?: string | null }): boolean => STATUS_DA_ANALISE.has(t.status_tarefa ?? "");
 
 /** Tarefas em análise de hoje em diante, ordenadas por data/horário. */
 export function selecionarEmAnalise<T extends TarefaEmAnalise>(tarefas: T[], todayISO: string): T[] {

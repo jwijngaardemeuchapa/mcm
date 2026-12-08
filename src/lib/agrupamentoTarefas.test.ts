@@ -64,6 +64,11 @@ describe("chaveDeAgrupamento", () => {
     expect(chaveDeAgrupamento(a)).not.toBe(chaveDeAgrupamento(c));
   });
 
+  it("tarefa aguardando aprovação (status real do sistema) não se mistura com as aprovadas", () => {
+    expect(chaveDeAgrupamento(card(1, { status_tarefa: "Aguardando Aprovação" }))).not.toBe(chaveDeAgrupamento(card(2)));
+    expect(chaveDeAgrupamento(card(3, { status_tarefa: "Aguardando Aprovação" }))).toBe(chaveDeAgrupamento(card(4, { status_tarefa: "Em Análise" })));
+  });
+
   it("tarefa 'Em Análise' não se mistura com as aprovadas", () => {
     expect(chaveDeAgrupamento(card(1, { status_tarefa: "Em Análise" }))).not.toBe(chaveDeAgrupamento(card(2)));
     expect(chaveDeAgrupamento(card(3, { status_tarefa: "Em Análise" }))).toBe(chaveDeAgrupamento(card(4, { status_tarefa: "Em Análise" })));

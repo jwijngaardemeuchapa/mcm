@@ -56,3 +56,22 @@ describe("rotuloDoDia / criadaHa", () => {
     expect(criadaHa("lixo", Date.now())).toBeNull();
   });
 });
+
+describe("o status real do sistema", () => {
+  // core_api.WorkStatus: Aberto, Aguardando Início, Em Andamento, Finalizado, Cancelado, Aguardando Aprovação.
+  // "Em Análise" nunca existiu no banco — a seção ficava sempre vazia.
+  const hoje = "2026-12-09";
+
+  it("'Aguardando Aprovação' é o em análise: entra na seção; sem chapa sai das listas", () => {
+    const nova = t(1, "2026-12-10T08:00:00-03:00", "Aguardando Aprovação", { chapas: [] });
+    expect(selecionarEmAnalise([nova], hoje).map((x) => x.id_tarefa)).toEqual([1]);
+    expect(soNaSecaoEmAnalise(nova)).toBe(true);
+    expect(soNaSecaoEmAnalise(t(2, "2026-12-10T08:00:00-03:00", "Aguardando Aprovação", { chapas: [{}] }))).toBe(false);
+  });
+
+  it("os outros status do sistema não entram", () => {
+    const outros = ["Aberto", "Aguardando Início", "Em Andamento", "Finalizado", "Cancelado"].map((s, i) => t(i + 1, "2026-12-10T08:00:00-03:00", s, { chapas: [] }));
+    expect(selecionarEmAnalise(outros, hoje)).toEqual([]);
+    expect(outros.some(soNaSecaoEmAnalise)).toBe(false);
+  });
+});

@@ -10,8 +10,7 @@
 
 import { normalize } from "./normalize";
 import { fmtSP } from "./datetime";
-
-export const STATUS_EM_ANALISE = "Em Análise";
+import { estaEmAnalise } from "./emAnalise";
 
 // Ordem de "avanço" da validação: o grupo só conta como pronto quando TODAS as tarefas estão.
 const ORDEM_VALIDACAO = ["aguardando", "pendente", "validacao_recebida", "subido_meu_chapa"];
@@ -67,7 +66,7 @@ export function chaveDeAgrupamento(t: ChaveAgrupavel): string {
   const empresa = normalize(t.empresa ?? "").replace(/\s+/g, " ").trim();
   const endereco = t.endereco_id ? `end:${t.endereco_id}` : `cid:${normalize(t.cidade_uf ?? "").replace(/\s+/g, " ").trim()}`;
   const quando = fmtSP(t.data_tarefa, "yyyy-MM-dd HH:mm");
-  const analise = t.status_tarefa === STATUS_EM_ANALISE ? "analise" : "ok";
+  const analise = estaEmAnalise(t) ? "analise" : "ok";
   return [empresa, endereco, quando, analise].join("|");
 }
 
