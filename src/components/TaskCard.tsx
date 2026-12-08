@@ -104,6 +104,7 @@ import { useVersaoDaFaseFup } from "@/lib/useFaseFup";
 import { TarefaInfo } from "@/components/TarefaInfo";
 import { GrupoBadge } from "@/components/GrupoBadge";
 import { idTarefaDoChapa, idsDoCard } from "@/lib/agrupamentoTarefas";
+import { estaEmAnalise } from "@/lib/emAnalise";
 import { linhaTipoRemessaPlanilha } from "@/lib/tarefaExtras";
 
 async function clipboardWrite(text: string, successMsg: string) {
@@ -740,8 +741,8 @@ Precisamos de 1 substituto para esta tarefa.`;
   // Tarefa "Em Andamento" nunca deve ficar verde (mesmo já validada/subida) —
   // fica azul e o flag mostra "Em Andamento" em vez de "100% Validada".
   const emAndamento = task.status_tarefa === "Em Andamento";
-  // Mesma lógica para "Em Análise" — fica amarelo claro em vez de azul/verde.
-  const emAnalise = task.status_tarefa === "Em Análise";
+  // Mesma lógica para a tarefa em análise ("Aguardando Aprovação") — fica amarelo claro em vez de azul/verde.
+  const emAnalise = estaEmAnalise(task);
 
   const hasClienteNotes = !!clienteInfo && (
     clienteInfo.status_cliente !== "ativo" ||

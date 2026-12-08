@@ -1,5 +1,6 @@
 import { parseTaskDate } from "@/lib/datetime";
 import { contagemDaFase, faseFupAtiva } from "@/lib/faseFup";
+import { estaEmAnalise } from "@/lib/emAnalise";
 import type { TaskWithChapas } from "@/components/TaskCard";
 
 /**
@@ -79,7 +80,7 @@ export function computeTaskState(
   // Em Andamento/Em Análise nunca ficam verdes, mesmo já validadas/subidas —
   // mesmo tratamento em TaskCard, TaskPanorama (MCM-128).
   const emAndamento = task.status_tarefa === "Em Andamento";
-  const emAnalise = task.status_tarefa === "Em Análise";
+  const emAnalise = estaEmAnalise(task); // "Aguardando Aprovação" no sistema
 
   // Cor da borda/bloco passou a seguir SÓ confirmação x tempo, desacoplada
   // de validação de presença/upload no Meu Chapa (isDone/fullyValidated) e

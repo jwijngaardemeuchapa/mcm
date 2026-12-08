@@ -91,6 +91,7 @@ import {
   lerAgruparAtivo,
   lerDesfeitos,
 } from "@/lib/agrupamentoTarefas";
+import { estaEmAnalise } from "@/lib/emAnalise";
 import { estaEmOferta, textoOuNulo } from "@/lib/tarefaExtras";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { BidMatchmaker } from "@/components/BidMatchmaker";
@@ -2002,7 +2003,7 @@ function BidTaskCard({
               Grupo · {task.grupo.ids.length} tarefas
             </span>
           )}
-          {task.status_tarefa === "Em Análise" && (
+          {estaEmAnalise(task) && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border shrink-0">
               Em Análise
             </span>
@@ -2056,7 +2057,7 @@ function BidTaskCard({
           )}
 
           {/* ── Status Em Análise warning ── */}
-          {task.status_tarefa === "Em Análise" && (
+          {estaEmAnalise(task) && (
             <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2.5">
               <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
               <p className="text-xs text-warning leading-relaxed">

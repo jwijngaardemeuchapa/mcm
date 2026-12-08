@@ -99,6 +99,15 @@ describe("computeTaskState — fase do FUP", () => {
     expect(computeTaskState(tarefa(4, [manual]), 70).severity).toBe("done");
   });
 
+  it("'Aguardando Aprovação' (o 'em análise' real) fica cinza mesmo com todos confirmados ou perto do horário", () => {
+    const confirmada = computeTaskState(tarefa(4, [comFup(1)], { status_tarefa: "Aguardando Aprovação" }), 70);
+    expect(confirmada.severity).toBe("default");
+    expect(confirmada.emAnalise).toBe(true);
+    const semNinguem = computeTaskState(tarefa(0.5, [], { status_tarefa: "Aguardando Aprovação", quantidade_chapas: 3 }), 70);
+    expect(semNinguem.severity).toBe("default"); // pedido não aprovado: não vira "urgente"
+    expect(computeTaskState(tarefa(0.5, [], { status_tarefa: "Aberto", quantidade_chapas: 3 }), 70).severity).toBe("urgent");
+  });
+
   it("Em Andamento e Em Análise mantêm as cores deles", () => {
     expect(computeTaskState(tarefa(4, [soPrefup(1)], { status_tarefa: "Em Andamento" }), 70).severity).toBe("andamento");
     expect(computeTaskState(tarefa(4, [soPrefup(1)], { status_tarefa: "Em Análise" }), 70).severity).toBe("default");

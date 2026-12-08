@@ -19,6 +19,7 @@ import { computeTaskState, taskSeverityRowClass, severityLabel } from "@/lib/tas
 import { last11Digits } from "@/lib/umbler";
 import { useUnreadChats } from "@/lib/WatcherContext";
 import { useVersaoDaFaseFup } from "@/lib/useFaseFup";
+import { estaEmAnalise } from "@/lib/emAnalise";
 import { OfertaBadge } from "@/components/TarefaInfo";
 import { estaEmOferta, resumoDaTarefa } from "@/lib/tarefaExtras";
 
@@ -214,7 +215,7 @@ function PanoramaRow({
   // (mesmo tratamento do TaskCard, MCM-128).
   const emAndamento = task.status_tarefa === "Em Andamento";
   // Mesma lógica para Em Análise — fica amarelo claro.
-  const emAnalise = task.status_tarefa === "Em Análise";
+  const emAnalise = estaEmAnalise(task);
 
   // Cor da linha agora vem só do severity central (confirmação x tempo) —
   // overnight/continuando saíram do cálculo de cor, o ícone de lua (abaixo)
