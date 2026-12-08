@@ -34,7 +34,8 @@ function banco() {
   db.exec(`
     CREATE TABLE tarefas (id_tarefa INTEGER PRIMARY KEY, data_tarefa TEXT, empresa TEXT, cidade_uf TEXT, status_tarefa TEXT, ativo INTEGER);
     CREATE TABLE chapas (id TEXT PRIMARY KEY, id_tarefa INTEGER, nome_chapa TEXT, telefone_chapa TEXT, status_contato TEXT);
-    CREATE TABLE fup_log (id TEXT PRIMARY KEY, id_tarefa INTEGER, chapa_id TEXT);`);
+    CREATE TABLE fup_log (id TEXT PRIMARY KEY, id_tarefa INTEGER, chapa_id TEXT);
+    CREATE TABLE empresa_config (nome_fantasia TEXT PRIMARY KEY, oculta_dashboard INTEGER, fixar_visivel INTEGER);`);
   return db;
 }
 const tarefa = (id: number, quando = daqui(5), status = "Aguardando Início", ativo = 1) =>
@@ -55,6 +56,7 @@ beforeEach(() => {
   Object.values(h.toast).forEach((f) => f.mockClear());
   h.logActivity.mockClear();
   h.carteira.mockReset().mockResolvedValue([]); // carteira vazia = sem restrição
+  localStorage.clear();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -210,6 +212,50 @@ describe("reagirAChapasNovos", () => {
       const iniciar = vi.fn();
       expect(await reagirAChapasNovos(novos(...lista), { db: dbAdaptado(), iniciar })).toBe(1);
       expect(h.toast.warning).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("só o que está visível no dashboard agora", () => {
+    const duasEmpresas = () => {
+      tarefa(1);
+      h.db.prepare("UPDATE tarefas SET empresa = 'Transportes Alfa' WHERE id_tarefa = 1").run();
+      tarefa(2);
+      h.db.prepare("UPDATE tarefas SET empresa = 'Mercado Beta' WHERE id_tarefa = 2").run();
+      chapa("a", 1, "Ana");
+      chapa("b", 2, "Bia", "(19) 99999-0002");
+    };
+    const rodar = async () => {
+      vi.useFakeTimers();
+      const iniciar = vi.fn();
+      const n = await reagirAChapasNovos(novos(["a", 1], ["b", 2]), { db: dbAdaptado(), iniciar });
+      await vi.advanceTimersByTimeAsync(5 * INTERVALO_ENTRE_CHAPAS_MS);
+      return { n, quem: iniciar.mock.calls.map((c) => c[0].chapa.id) };
+    };
+
+    it("sem ocultar nem filtrar: as duas", async () => {
+      duasEmpresas();
+      expect(await rodar()).toEqual({ n: 2, quem: ["a", "b"] });
+    });
+
+    it("empresa oculta no ícone do olho não recebe", async () => {
+      duasEmpresas();
+      h.db.prepare("INSERT INTO empresa_config VALUES ('Mercado Beta', 1, 0)").run();
+      expect(await rodar()).toEqual({ n: 1, quem: ["a"] });
+    });
+
+    it("dashboard filtrado numa empresa: só ela", async () => {
+      duasEmpresas();
+      localStorage.setItem("dash_company_filter", "Mercado Beta");
+      expect(await rodar()).toEqual({ n: 1, quem: ["b"] });
+    });
+
+    it("'Todas as empresas' não restringe; oculta continua fora mesmo se fixada ou escolhida", async () => {
+      duasEmpresas();
+      localStorage.setItem("dash_company_filter", "__all__");
+      expect((await rodar()).n).toBe(2);
+      h.db.prepare("INSERT INTO empresa_config VALUES ('Mercado Beta', 1, 1)").run();
+      localStorage.setItem("dash_company_filter", "Mercado Beta");
+      expect((await rodar()).n).toBe(0);
     });
   });
 

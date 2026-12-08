@@ -4,6 +4,7 @@ import { getDb } from "./db";
 import { minutesUntil, somaDiasISO, todayDateISO_SP } from "./datetime";
 import { dispatchQueue, type TaskSnap } from "./dispatchQueue";
 import { logActivity } from "./activityLog";
+import { carregarEmpresasVisiveis } from "./empresasVisiveis";
 
 export type AutoFupPending = {
   taskId: number;
@@ -87,8 +88,11 @@ export function useScheduledFup() {
       try {
         const db = await getDb();
         const tasks = await buscarTarefasParaAgendar(db);
+        // só empresas visíveis no dashboard; as demais são reavaliadas no próximo ciclo (o filtro pode mudar)
+        const visivel = await carregarEmpresasVisiveis();
 
         for (const t of tasks) {
+          if (!visivel(t.empresa)) continue;
           const taskId = t.id_tarefa;
 
           // Already handled this session

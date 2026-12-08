@@ -19,6 +19,7 @@ import { anteciparFaseFup, contagemDaFase, desfazerFaseFup, faseFupAtiva } from 
 import { useVersaoDaFaseFup } from "@/lib/useFaseFup";
 import { toSP, todayDateISO_SP, fmtSP, fmtTime, parseTaskDate, dataSP } from "@/lib/datetime";
 import { companyMatches, nomesDaCarteiraComUniverso } from "@/lib/company";
+import { CHAVE_FILTRO_EMPRESA, TODAS_AS_EMPRESAS } from "@/lib/empresasVisiveis";
 import { type TaskWithChapas } from "@/components/TaskCard";
 import { LazyTaskCard, montarCardAgora } from "@/components/LazyTaskCard";
 import { criarExecutorAgrupado } from "@/lib/agruparChamadas";
@@ -143,7 +144,7 @@ export default function Dashboard() {
   const [globalCollapsed, setGlobalCollapsed] = useState(false);
   const [onlyPending, setOnlyPending] = useState(false);
   const [companyFilter, setCompanyFilter] = useState<string>(
-    () => localStorage.getItem("dash_company_filter") ?? "__all__",
+    () => localStorage.getItem(CHAVE_FILTRO_EMPRESA) ?? TODAS_AS_EMPRESAS,
   );
   const [onlyNotUploaded, setOnlyNotUploaded] = useState(false);
   const [onlyNoUmblerFup, setOnlyNoUmblerFup] = useState(false);
@@ -706,7 +707,7 @@ export default function Dashboard() {
 
   // Persist companyFilter to localStorage
   useEffect(() => {
-    localStorage.setItem("dash_company_filter", companyFilter);
+    localStorage.setItem(CHAVE_FILTRO_EMPRESA, companyFilter);
   }, [companyFilter]);
 
   // Persist viewMode to localStorage

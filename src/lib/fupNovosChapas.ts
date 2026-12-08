@@ -4,16 +4,15 @@ import { getDb } from "./db";
 import { readSettings } from "./settings";
 import { dispatchQueue, type ChapaSnap, type TaskSnap } from "./dispatchQueue";
 import { logActivity } from "./activityLog";
-import { getCarteiraDoAnalista } from "./carteira";
-import { companyMatches } from "./company";
+import { carregarEmpresasVisiveis } from "./empresasVisiveis";
 import type { ChapaNovaSync } from "./ingestTarefas";
 
 /**
  * FUP automático pra chapa NOVO numa tarefa depois de um sync (o sync avisa pelo evento "chapas:novos";
  * quem é "novo" está em chapasNovos.ts). Cada chapa recebe um FUP individual — o mesmo da tela (PréFUP ou FUP,
  * conforme a janela) —, com os mesmos 60 s de contagem, cancelável no painel de disparos. Vários chapas saem
- * espaçados. Só pra empresas da carteira do analista (o sync traz as tarefas de todo mundo). Desligado por
- * padrão (`fupAutoNovosChapas`).
+ * espaçados. Só pra empresas visíveis no dashboard (ver empresasVisiveis.ts — o sync traz as tarefas de todo
+ * mundo). Desligado por padrão (`fupAutoNovosChapas`).
  */
 
 /** Mais que isso de uma vez parece carga em massa (ou erro), não "chegou um nome": não dispara, só avisa. */
@@ -105,20 +104,20 @@ const iniciarPadrao: IniciarFup = (alvo) => {
 /** Chapas novos chegaram do sync: se o recurso está ligado, agenda o FUP de quem se qualifica. Devolve quantos. */
 export async function reagirAChapasNovos(
   novos: ChapaNovaSync[],
-  deps: { db?: Banco; iniciar?: IniciarFup; agora?: number; carteira?: () => Promise<string[]> } = {},
+  deps: { db?: Banco; iniciar?: IniciarFup; agora?: number; visiveis?: typeof carregarEmpresasVisiveis } = {},
 ): Promise<number> {
   if (novos.length === 0 || !readSettings().fupAutoNovosChapas) return 0;
   const todos = await escolherAlvos(deps.db ?? (await getDb()), novos, deps.agora);
   if (todos.length === 0) return 0;
-  // Só as empresas da carteira deste analista (mesma regra do Dashboard; carteira vazia = sem restrição).
-  // Sem conseguir ler a carteira, não dispara: melhor não enviar do que enviar a tarefa de outro analista.
-  let carteira: string[];
+  // Só as empresas visíveis no dashboard agora. Sem conseguir saber, não dispara: melhor não enviar
+  // do que enviar a tarefa de outro analista.
+  let visivel: (empresa: string) => boolean;
   try {
-    carteira = await (deps.carteira ?? getCarteiraDoAnalista)();
+    visivel = await (deps.visiveis ?? carregarEmpresasVisiveis)();
   } catch {
     return 0;
   }
-  const alvos = carteira.length === 0 ? todos : todos.filter((a) => companyMatches(a.task.empresa, carteira));
+  const alvos = todos.filter((a) => visivel(a.task.empresa ?? ""));
   if (alvos.length === 0) return 0;
   if (alvos.length > LIMITE_NOVOS_POR_SYNC) {
     toast.warning(

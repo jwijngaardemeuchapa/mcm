@@ -952,7 +952,7 @@ export default function Integracoes() {
                 </div>
                 <p className="text-[11px] text-muted-foreground">
                   {fupAgendarMinAntes > 0
-                    ? `FUP disparado automaticamente ${fupAgendarMinAntes} min antes da tarefa.`
+                    ? `FUP disparado automaticamente ${fupAgendarMinAntes} min antes da tarefa. Só empresas visíveis no dashboard.`
                     : "Desativado — FUP somente manual."}
                 </p>
               </div>

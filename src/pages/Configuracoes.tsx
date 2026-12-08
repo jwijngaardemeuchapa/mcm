@@ -728,8 +728,9 @@ export default function Configuracoes() {
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Quando uma sincronização traz um nome que nunca tinha aparecido numa tarefa que já existia, o sistema dispara o FUP
                       (ou PréFUP, conforme a janela) pra esse chapa — com 1 minuto pra cancelar no painel de disparos. Quem já esteve na
-                      tarefa, saiu e voltou não recebe de novo. Só vale pra empresas da sua carteira, tarefa que ainda não começou e chapa
-                      ainda pendente; planilha importada na mão não dispara.
+                      tarefa, saiu e voltou não recebe de novo. Só vale pra empresas visíveis no dashboard (carteira marcada, sem as ocultas
+                      e respeitando o filtro de empresa), tarefa que ainda não começou e chapa ainda pendente; planilha importada na mão
+                      não dispara.
                     </p>
                   </div>
                 </div>
