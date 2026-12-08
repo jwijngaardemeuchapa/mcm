@@ -2544,3 +2544,10 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Summary:** Pedido do usuário: disparo automático só para o que está visível no dashboard, não para a carteira toda. Nova regra única em `src/lib/empresasVisiveis.ts`: carteira (grupos + fixadas) − ocultas no olho − filtro de empresa do FUP Dashboard. Vale no FUP de chapa novo (antes ignorava ocultas e filtro) e no FUP agendado (antes não olhava nem a carteira). Busca/horário/"só pendentes" não entram. Chapa novo fora da tela não recebe FUP depois.
 **Files changed:** `src/lib/{empresasVisiveis,fupNovosChapas,useScheduledFup}.ts` + testes, `src/pages/{Dashboard,Configuracoes,Integracoes}.tsx`.
 **Next:** sem push e sem release (aguardar aprovação).
+
+## 2026-12-08 — Grupo só do mesmo tipo de trabalho + link da tarefa em cada chapa (main)
+
+**Actor:** Jeremiah | **Agent:** sonnet
+**Summary:** A chave do agrupamento passou a incluir `tipo_trabalho` (sem tipo só junta com sem tipo). Novo `LinkTarefa`: no card de grupo cada chapa mostra a tarefa dele (Cards, painel do Panorama/Timeline e Validações); no BID, a lista "Alocados em outras tarefas" também ganhou o link.
+**Files changed:** `src/lib/agrupamentoTarefas.ts`, novo `src/components/LinkTarefa.tsx`, `src/components/{TaskCard,TaskDetailPanel,ValidationPanel,GrupoBadge,TaskPanorama}.tsx`, `src/pages/{BIDDashboard,Dashboard}.tsx` + testes.
+**Next:** sem push e sem release (aguardar aprovação).

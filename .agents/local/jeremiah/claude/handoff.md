@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-08 (mais recente):** em `main`, SEM push e SEM release: grupo só com o mesmo tipo de trabalho; link da tarefa em cada chapa do grupo e nos "ocupados" do BID.
+
+---
+
 **ATUALIZAÇÃO 2026-12-08 (mais recente):** em `main`, SEM push e SEM release: FUP automático (chapa novo e agendado) só para empresas **visíveis no dashboard** (`lib/empresasVisiveis.ts`).
 
 ---
