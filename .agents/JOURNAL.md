@@ -2529,3 +2529,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Files changed:** `src/lib/{emAnalise,agrupamentoTarefas,carteiraSync,metabaseSync}.ts`, novo `src/lib/useCarteiraAutoSync.ts` + testes, `src/components/{AppLayout,EmAnaliseSection}.tsx`, `src/pages/{Carteira,Integracoes}.tsx`.
 **Achado fora do escopo:** outros nomes de status inexistentes no código: o alerta de vaga aberta (`notificacoesLogica`) procura "Em Aberto" e não "Aberto"; BID/Timeline citam "Concluído".
 **Next:** NÃO lançado (aguardar aprovação; seria v1.0.81). Se a carteira ainda estiver errada depois, pedir 1 empresa de exemplo (nome, grupo esperado, grupo que aparece) e o aviso da tela Carteira.
+
+## 2026-12-08 — Release v1.0.81 (main)
+
+**Actor:** Jeremiah | **Agent:** sonnet
+**Commits:** 38bba21 (card/BID), 185d527 (bump), 2ca2b2d (latest.json); conteúdo em 37467b6 e 0a496fc (+ docs)
+**Summary:** Publicada a **main v1.0.81** ("1. pode ser / 2. pode"). Leva: seção "Em análise" usando o status real **Aguardando Aprovação**; por decisão do usuário, essas tarefas também ficam como "em análise" no card (sem cor de urgência) e no BID (selo + aviso "não aprovada"); carteira sincroniza ao abrir e de hora em hora, com falha visível na tela Carteira. 555 testes, typecheck 14. Build ~12 min, assinatura manual, release `v1.0.81` com `.exe` (310 MB) + `.sig`, `latest.json` e verificação (raw 200, versão 1.0.81, assinatura igual ao .sig local, instalador 302, não é draft nem prerelease). Bancada: seção nas 3 visões, card neutro, aviso no BID.
+**Files changed:** `src/{lib/taskState.ts,components/{TaskCard,TaskPanorama,StatusBadge}.tsx,pages/BIDDashboard.tsx}`, `src-tauri/tauri.conf.json`, `src/pages/Ajuda.tsx`, `latest.json`
+**Next:** validar em uso real: a seção aparece com as tarefas aguardando aprovação; a carteira atualiza sem clicar (até 1 h); se aparecer o aviso vermelho na tela Carteira, anotar o motivo. Pendente separado: alerta de vaga em aberto procura "Em Aberto" em vez de "Aberto". Beta NÃO lançada.

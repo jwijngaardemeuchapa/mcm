@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-08 (mais recente):** **main v1.0.81 PUBLICADA, assinada e verificada** (substitui a nota "SEM release" logo abaixo): "Em análise" = Aguardando Aprovação (seção, card, BID) e carteira de hora em hora. Main sincronizada com o GitHub. Aguardando validação em uso real. Pendente separado (chip criado): alerta de vaga em aberto não considera o status "Aberto". Beta não lançada.
+
+---
+
 **ATUALIZAÇÃO 2026-12-08 (mais recente):** em `main`, SEM release e SEM push: (1) seção "Em análise" passa a usar o status real **"Aguardando Aprovação"**; (2) carteira sincroniza ao abrir e **de hora em hora**, com falha visível na tela Carteira. 554 testes. Perguntar ao usuário: pintar também o card/avisar no BID para "Aguardando Aprovação"? Release só com aprovação (v1.0.81). Ver JOURNAL de hoje.
 
 ---
