@@ -295,3 +295,13 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Teste que grava marca com validade não pode usar data fixa no passado como "agora".
 **Why:** `faseFup.test.ts` passou no dia em que foi escrito e quebrou 3 dias depois.
 **How to apply:** use `Date.now()` ou `vi.setSystemTime` quando a regra compara com o relógio real.
+
+## 2026-12-08 [status, dados-reais]
+**Rule:** Antes de filtrar por um valor de domínio (status, tipo, carteira), confira no banco que ele existe.
+**Why:** a seção "Em análise" foi implementada duas vezes (duas sessões), testada com dado inventado, publicada e nunca apareceu: "Em Análise" não é um status do sistema.
+**How to apply:** consulte a tabela de domínio (ex.: `core_api.WorkStatus`) ou o export do card; teste com os valores reais; teste visual com dado sintético não prova que o filtro casa com o dado real.
+
+## 2026-12-08 [sync, carteira]
+**Rule:** Sync automático precisa rodar com o app aberto e mostrar quando falha.
+**Why:** carteira só atualizava na abertura de segunda-feira, e o erro do modo silencioso não aparecia em lugar nenhum.
+**How to apply:** temporizador no layout (não numa tela), um por vez, escreve só o que mudou, registra a última falha visível na tela do assunto.

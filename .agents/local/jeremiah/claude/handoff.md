@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-08 (mais recente):** em `main`, SEM release e SEM push: (1) seção "Em análise" passa a usar o status real **"Aguardando Aprovação"**; (2) carteira sincroniza ao abrir e **de hora em hora**, com falha visível na tela Carteira. 554 testes. Perguntar ao usuário: pintar também o card/avisar no BID para "Aguardando Aprovação"? Release só com aprovação (v1.0.81). Ver JOURNAL de hoje.
+
+---
+
 **ATUALIZAÇÃO 2026-12-03 (mais recente):** **main v1.0.80 PUBLICADA, assinada e verificada** (substitui a nota "SEM release" logo abaixo): Carteira pelo card 1944. Main sincronizada com o GitHub. **Aguardando validação do usuário:** "Sincronizar carteira" → 594 empresas, MadeiraMadeira em "G2 - MM", grupos no seletor, quantas ficaram sem grupo. **Beta não lançada** (carteira portada, commits só locais; falta portar o resto da v1.0.78 antes de lançar).
 
 ---
