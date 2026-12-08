@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-08 (mais recente):** em `main`, SEM push e SEM release: FUP automático (chapa novo e agendado) só para empresas **visíveis no dashboard** (`lib/empresasVisiveis.ts`).
+
+---
+
 **ATUALIZAÇÃO 2026-12-08 (mais recente):** **main v1.0.81 PUBLICADA, assinada e verificada** (substitui a nota "SEM release" logo abaixo): "Em análise" = Aguardando Aprovação (seção, card, BID) e carteira de hora em hora. Main sincronizada com o GitHub. Aguardando validação em uso real. Pendente separado (chip criado): alerta de vaga em aberto não considera o status "Aberto". Beta não lançada.
 
 ---

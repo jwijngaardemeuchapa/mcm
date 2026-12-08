@@ -305,3 +305,8 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Sync automático precisa rodar com o app aberto e mostrar quando falha.
 **Why:** carteira só atualizava na abertura de segunda-feira, e o erro do modo silencioso não aparecia em lugar nenhum.
 **How to apply:** temporizador no layout (não numa tela), um por vez, escreve só o que mudou, registra a última falha visível na tela do assunto.
+
+## 2026-12-08 [fup, disparo automático]
+**Rule:** Todo disparo automático passa por `carregarEmpresasVisiveis()` — o mesmo recorte de empresas que o analista vê.
+**Why:** o FUP agendado não olhava nem a carteira, e o de chapa novo ignorava empresas ocultas e o filtro da tela.
+**How to apply:** ao criar um envio sem clique, use o helper; se o Dashboard ganhar outro filtro de EMPRESA, ele entra no helper.
