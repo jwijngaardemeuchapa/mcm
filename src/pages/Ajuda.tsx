@@ -197,7 +197,7 @@ const SECTIONS: Section[] = [
           "Após cada atualização, o sistema compara o estado anterior e destaca o que mudou",
           "Chapas novos: exibidos com badge 'NOVO' verde por 20 minutos",
           "FUP automático para chapa novo (Configurações, desligado por padrão): quando a sincronização traz um nome que nunca tinha aparecido numa tarefa que já existia, o FUP (ou PréFUP, conforme a janela) sai sozinho para ele, com 1 minuto para cancelar no painel de disparos; vários nomes saem espaçados",
-          "Quem já esteve na tarefa, saiu e voltou NÃO recebe de novo — o sistema guarda quem já apareceu em cada tarefa. Só vale para empresas da sua carteira, tarefa que ainda não começou e chapa ainda pendente; planilha importada na mão não dispara, e mais de 40 nomes novos de uma vez não disparam (use o FUP em massa)",
+          "Quem já esteve na tarefa, saiu e voltou NÃO recebe de novo — o sistema guarda quem já apareceu em cada tarefa. Só vale para empresas visíveis no dashboard, tarefa que ainda não começou e chapa ainda pendente; planilha importada na mão não dispara, e mais de 40 nomes novos de uma vez não disparam (use o FUP em massa)",
           "Chapas removidos externamente: abre workflow de ocorrência com 7 tipos e mensagem formatada pronta para copiar",
           "Detecção automática de validação coletiva do cliente: 3+ chapas removidos após início geram alerta específico",
         ],
@@ -761,7 +761,7 @@ export default function Ajuda() {
               Substitui planilhas isoladas e anotações dispersas por um painel único integrado ao banco de dados em tempo real.
             </p>
           </div>
-          <Badge variant="outline" className="text-xs shrink-0 self-start">v1.0.81</Badge>
+          <Badge variant="outline" className="text-xs shrink-0 self-start">v1.0.82</Badge>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
@@ -775,8 +775,8 @@ export default function Ajuda() {
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-3">
             <Sparkles className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span className="text-xs text-success font-medium leading-relaxed">
-              <strong>v1.0.81 — Correções:</strong>{" "}
-              <strong>Seção "Em análise"</strong> agora aparece: ela mostra as tarefas <strong>Aguardando Aprovação</strong> (as sem chapa saem da lista principal). Essas tarefas ficam sem cor de urgência e o BID avisa que ainda não foram aprovadas. <strong>Carteira</strong>: sincroniza ao abrir o app e de hora em hora (antes só às segundas); se falhar, a tela Carteira mostra o motivo.
+              <strong>v1.0.82 — Ajustes:</strong>{" "}
+              <strong>FUP automático</strong> agora sai só para as empresas visíveis no dashboard (carteira selecionada, sem as ocultas e respeitando o filtro de empresa). <strong>Tarefas agrupadas</strong>: só se juntam quando o tipo de trabalho também é o mesmo, e cada chapa do grupo mostra o link da tarefa em que está.
             </span>
           </div>
         )}
@@ -1012,7 +1012,7 @@ export default function Ajuda() {
               <h3 className="font-display font-bold text-lg text-foreground">MCM</h3>
               <p className="text-sm text-muted-foreground">Sistema operacional para gestão de tarefas de alocação de chapas</p>
             </div>
-            <Badge variant="outline" className="text-xs shrink-0">v1.0.81 · {totalModules} módulos</Badge>
+            <Badge variant="outline" className="text-xs shrink-0">v1.0.82 · {totalModules} módulos</Badge>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div className="space-y-3">
@@ -1047,7 +1047,7 @@ export default function Ajuda() {
       </section>
 
       <div className="text-center text-xs text-muted-foreground pt-4">
-        MCM v1.0.81 · © 2026 Wijngaarde Design
+        MCM v1.0.82 · © 2026 Wijngaarde Design
       </div>
     </div>
   );
