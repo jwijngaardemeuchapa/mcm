@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ sucesso: vi.fn(), erro: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: h.sucesso, error: h.erro } }));
 
-import { OfertaBadge, TarefaInfo } from "./TarefaInfo";
+import { ExtrasBadge, OfertaBadge, TarefaInfo } from "./TarefaInfo";
 
 beforeEach(() => {
   h.sucesso.mockClear();
@@ -61,5 +61,43 @@ describe("TarefaInfo — tipo de trabalho, remessa e oferta", () => {
     const { container } = render(<TarefaInfo t={{ tipo_trabalho: "Carga", remessa: "R1", em_oferta: 1 }} sobreCor />);
     expect(container.innerHTML).toContain("text-white");
     expect(container.innerHTML).not.toContain("text-warning");
+  });
+});
+
+describe("ExtrasBadge — vagas extras da tarefa", () => {
+  it("mostra '+ 2 extras' com ícone e explica no hover (4 solicitadas + 2 extras)", () => {
+    const { container } = render(<ExtrasBadge extras={2} total={6} />);
+    expect(container.textContent).toBe("2 extras");
+    expect(container.querySelector("svg")).not.toBeNull();
+    expect(screen.getByTitle("2 vagas extras, além das solicitadas (4 solicitadas + 2 extras)")).toBeTruthy();
+  });
+
+  it("uma só: singular", () => {
+    const { container } = render(<ExtrasBadge extras={1} />);
+    expect(container.textContent).toBe("1 extra");
+  });
+
+  it("sem extras não desenha nada", () => {
+    expect(render(<ExtrasBadge extras={0} total={4} />).container.textContent).toBe("");
+  });
+
+  it("TarefaInfo: só com extras já aparece (não é 'tarefa sem informação'); sem elas segue sem ruído", () => {
+    const com = render(<TarefaInfo t={{ vagas_extras: 2, quantidade_chapas: 6 }} />);
+    expect(com.container.textContent).toBe("2 extras");
+    const sem = render(<TarefaInfo t={{ vagas_extras: 0, quantidade_chapas: 4 }} />);
+    expect(sem.container.textContent).toBe("");
+  });
+
+  it("convive com tipo e oferta; sem cor de alerta (só 'Em oferta' é laranja)", () => {
+    const { container } = render(<TarefaInfo t={{ tipo_trabalho: "Descarga", em_oferta: 1, vagas_extras: 2 }} />);
+    expect(container.textContent).toContain("Em oferta");
+    expect(container.textContent).toContain("Descarga");
+    expect(container.textContent).toContain("2 extras");
+    expect(screen.getByTitle(/vagas extras/).className).not.toContain("warning");
+  });
+
+  it("sobre fundo colorido usa a variante clara", () => {
+    const { container } = render(<ExtrasBadge extras={2} sobreCor />);
+    expect(container.innerHTML).toContain("text-white");
   });
 });

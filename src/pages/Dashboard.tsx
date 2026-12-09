@@ -312,6 +312,7 @@ export default function Dashboard() {
         em_oferta?: number | boolean | null;
         chapa_em_oferta?: string | null;
         criada_em?: string | null;
+        vagas_extras?: number | null;
       };
       // Agrupa por tarefa uma vez (antes: 3 .filter() sobre as listas inteiras
       // pra CADA card — custo quadrático com o histórico).
@@ -338,6 +339,7 @@ export default function Dashboard() {
           em_oferta: t.em_oferta ?? 0,
           chapa_em_oferta: t.chapa_em_oferta ?? null,
           criada_em: t.criada_em ?? null,
+          vagas_extras: t.vagas_extras ?? 0,
           endereco_id: enderecoPorTarefa.get(t.id_tarefa) ?? null,
           importado_em: t.importado_em ?? null,
           chapas: [...(chapasPorTarefa.get(t.id_tarefa) ?? [])] as unknown as TaskWithChapas["chapas"],

@@ -46,6 +46,7 @@ export type CardAgrupavel = ChaveAgrupavel & {
   em_oferta?: number | boolean | null;
   chapa_em_oferta?: string | null;
   criada_em?: string | null;
+  vagas_extras?: number | null;
   importado_em?: string | null;
   chapas: Chapa[];
   fup_log: Disparo[];
@@ -141,6 +142,7 @@ export function fundirTarefas<T extends CardAgrupavel>(membros: T[]): CardDeGrup
     em_oferta: membros.some((m) => !!m.em_oferta) ? 1 : 0,
     chapa_em_oferta: nomesEmOferta.length > 0 ? nomesEmOferta.join(", ") : null,
     criada_em: maisAntigo(membros.map((m) => m.criada_em)),
+    vagas_extras: membros.reduce((soma, m) => soma + (m.vagas_extras || 0), 0),
     chapas,
     fup_log: fup,
     urgent: membros.some((m) => m.urgent),
@@ -160,6 +162,7 @@ export type TarefaSimples = ChaveAgrupavel & {
   tipo_trabalho?: string | null;
   em_oferta?: number | boolean | null;
   chapa_em_oferta?: string | null;
+  vagas_extras?: number | null;
 };
 
 /**
@@ -191,6 +194,7 @@ export function agruparTarefasSimples<T extends TarefaSimples>(
       tipo_trabalho: unicos(m.map((x) => x.tipo_trabalho)).join(" · ") || null,
       em_oferta: m.some((x) => !!x.em_oferta) ? 1 : 0,
       chapa_em_oferta: nomesEmOferta.length > 0 ? nomesEmOferta.join(", ") : null,
+      vagas_extras: m.reduce((soma, x) => soma + (x.vagas_extras || 0), 0),
       grupo: { ids: m.map((x) => x.id_tarefa), membros: m },
     });
   }

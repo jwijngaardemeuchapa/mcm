@@ -146,6 +146,24 @@ describe("agruparCards", () => {
   });
 });
 
+describe("vagas extras no grupo", () => {
+  it("fundirTarefas soma as extras das tarefas do grupo (tarefa sem o campo conta 0)", () => {
+    const g = fundirTarefas([card(1, { vagas_extras: 2, quantidade_chapas: 6 }), card(2, { vagas_extras: 1, quantidade_chapas: 3 }), card(3)]);
+    expect(g.vagas_extras).toBe(3);
+    expect(g.quantidade_chapas).toBe(10);
+  });
+
+  it("BID: agruparTarefasSimples também soma", () => {
+    const t = (id: number, extra: { vagas_extras?: number } = {}) => ({
+      id_tarefa: id, empresa: "Atacadista Pereira", data_tarefa: "2026-11-25T09:00:00-03:00", cidade_uf: "Campinas/SP",
+      status_tarefa: "Em Aberto", quantidade_chapas: 4, ...extra,
+    });
+    const r = agruparTarefasSimples([t(1, { vagas_extras: 2 }), t(2, { vagas_extras: 1 }), t(3)], new Set<number>());
+    expect(r).toHaveLength(1);
+    expect(r[0].vagas_extras).toBe(3);
+  });
+});
+
 describe("fundirTarefas — o card do grupo", () => {
   it("soma as vagas, junta os chapas (cada um com o id da tarefa de origem) e os disparos (mais recente primeiro)", () => {
     const a = card(1, { fup_log: [{ id: "f1", data_disparo: "2026-11-25T07:00:00Z" }] });

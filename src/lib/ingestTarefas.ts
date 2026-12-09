@@ -2,7 +2,7 @@ import { getDb, uuid, placeholders } from "@/lib/db";
 import { todayDateISO_SP, fmtSP } from "@/lib/datetime";
 import { cleanupTaskLocalStorage } from "@/lib/storageCleanup";
 import { garantirColunasDaTarefa, lerSimNao, textoOuNulo } from "@/lib/tarefaExtras";
-import { diagnosticarColunas, gravarDiagnostico, nomesDoCampo, valorDaColuna } from "@/lib/colunasMetabase";
+import { diagnosticarColunas, gravarDiagnostico, nomesDoCampo, valorDaColuna, type CampoDoCard } from "@/lib/colunasMetabase";
 import {
   analisarAvistamentos, carregarVistos, garantirChapasVistos, normCpfChapa, normNomeChapa, registrarVistos, type Vistos,
 } from "@/lib/chapasNovos";
@@ -103,6 +103,7 @@ export async function ingestTarefas(
         em_oferta: 0,
         chapa_em_oferta: null,
         criada_em: null,
+        vagas_extras: 0,
       });
     }
 
@@ -118,6 +119,9 @@ export async function ingestTarefas(
       const bruto = textoOuNulo(valorDaColuna(row, nomesDoCampo("criada_em")));
       tarefaAtual.criada_em = bruto ? parseDateForIngest(bruto) : null;
     }
+    // Vagas extras (PlannedExtraQty): o mesmo valor em todas as linhas da tarefa; vazio/texto/negativo = 0
+    const extrasDaLinha = Math.trunc(Number(valorDaColuna(row, nomesDoCampo("vagas_extras"))));
+    if (Number.isFinite(extrasDaLinha) && extrasDaLinha > (tarefaAtual.vagas_extras as number)) tarefaAtual.vagas_extras = extrasDaLinha;
 
     const nome = pick(row, "Nome do Chapa", "nome_chapa");
     if (nome) {
@@ -131,12 +135,13 @@ export async function ingestTarefas(
   // em vez de ser apagado pelo INSERT OR REPLACE.)
   const diagnostico = diagnosticarColunas(rows, opts?.semFupAutomatico ? "planilha" : "metabase");
   gravarDiagnostico(diagnostico); // a tela de Integrações mostra o que o card realmente trouxe
-  const temColuna = (campo: "remessa" | "tipo_trabalho" | "em_oferta" | "chapa_em_oferta" | "criada_em") => diagnostico.achadas[campo] !== null;
+  const temColuna = (campo: CampoDoCard) => diagnostico.achadas[campo] !== null;
   const fonteTem = {
     remessa: temColuna("remessa"),
     tipo: temColuna("tipo_trabalho"),
     oferta: temColuna("em_oferta") || temColuna("chapa_em_oferta"),
     criada: temColuna("criada_em"),
+    extras: temColuna("vagas_extras"),
   };
 
   // Dedupe chapas por id_tarefa | cpf || nome
@@ -191,7 +196,7 @@ export async function ingestTarefas(
     const chunk = ids.slice(i, i + 900);
     const ph = placeholders(chunk.length);
     const existingT = await db.select<Record<string, unknown>[]>(
-      `SELECT id_tarefa, importado_em, observacoes, observacoes_updated_at, validacao_status, data_validacao_recebida, data_upload_meu_chapa, obs_validacao${extras ? ", remessa, tipo_trabalho, em_oferta, chapa_em_oferta, criada_em" : ""} FROM tarefas WHERE id_tarefa IN (${ph})`,
+      `SELECT id_tarefa, importado_em, observacoes, observacoes_updated_at, validacao_status, data_validacao_recebida, data_upload_meu_chapa, obs_validacao${extras ? ", remessa, tipo_trabalho, em_oferta, chapa_em_oferta, criada_em, vagas_extras" : ""} FROM tarefas WHERE id_tarefa IN (${ph})`,
       chunk,
     );
     existingT.forEach((e) => tarefaPrev.set(e.id_tarefa as number, e));
@@ -235,6 +240,7 @@ export async function ingestTarefas(
       if (!fonteTem.remessa) t.remessa = prev.remessa ?? null;
       if (!fonteTem.tipo) t.tipo_trabalho = prev.tipo_trabalho ?? null;
       if (!fonteTem.criada) t.criada_em = prev.criada_em ?? null;
+      if (!fonteTem.extras) t.vagas_extras = prev.vagas_extras ?? 0;
       if (!fonteTem.oferta) {
         t.em_oferta = prev.em_oferta ?? 0;
         t.chapa_em_oferta = prev.chapa_em_oferta ?? null;
@@ -309,9 +315,9 @@ export async function ingestTarefas(
 
   // Upsert tarefas em lote (50 linhas × 16 colunas = 800 binds por statement)
   const tarefasArr = Array.from(tarefasMap.values());
-  // (com as 5 colunas novas são 21 binds por linha: 38 linhas = 798 binds por statement, como antes)
-  const colsTarefa = 16 + (extras ? 5 : 0);
-  const porLote = extras ? 38 : 50;
+  // (com as 6 colunas novas são 22 binds por linha: 36 linhas = 792 binds por statement, como antes)
+  const colsTarefa = 16 + (extras ? 6 : 0);
+  const porLote = extras ? 36 : 50;
   for (let i = 0; i < tarefasArr.length; i += porLote) {
     const chunk = tarefasArr.slice(i, i + porLote);
     const params = chunk.flatMap((t) => [
@@ -320,10 +326,10 @@ export async function ingestTarefas(
       t.observacoes ?? null, t.observacoes_updated_at ?? null,
       t.validacao_status, t.data_validacao_recebida ?? null,
       t.data_upload_meu_chapa ?? null, t.obs_validacao ?? null,
-      ...(extras ? [t.remessa ?? null, t.tipo_trabalho ?? null, t.em_oferta ? 1 : 0, t.chapa_em_oferta ?? null, t.criada_em ?? null] : []),
+      ...(extras ? [t.remessa ?? null, t.tipo_trabalho ?? null, t.em_oferta ? 1 : 0, t.chapa_em_oferta ?? null, t.criada_em ?? null, t.vagas_extras ?? 0] : []),
     ]);
     await db.execute(
-      `INSERT OR REPLACE INTO tarefas (id_tarefa, data_tarefa, cidade_uf, empresa, cnpj, status_tarefa, quantidade_chapas, ativo, is_overnight, importado_em, observacoes, observacoes_updated_at, validacao_status, data_validacao_recebida, data_upload_meu_chapa, obs_validacao${extras ? ", remessa, tipo_trabalho, em_oferta, chapa_em_oferta, criada_em" : ""}) VALUES ${rowGroup(colsTarefa, chunk.length)}`,
+      `INSERT OR REPLACE INTO tarefas (id_tarefa, data_tarefa, cidade_uf, empresa, cnpj, status_tarefa, quantidade_chapas, ativo, is_overnight, importado_em, observacoes, observacoes_updated_at, validacao_status, data_validacao_recebida, data_upload_meu_chapa, obs_validacao${extras ? ", remessa, tipo_trabalho, em_oferta, chapa_em_oferta, criada_em, vagas_extras" : ""}) VALUES ${rowGroup(colsTarefa, chunk.length)}`,
       params,
     );
   }

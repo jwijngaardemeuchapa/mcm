@@ -1,6 +1,7 @@
 /**
  * Informações da tarefa que vêm do Metabase (card consulta_fup): tipo de trabalho, remessa (CTE, container,
- * "INDICADO"...) e oferta a chapa dirigido (tarefa em oferta = ainda sem chapa alocado: o chapa dirigido não aceitou).
+ * "INDICADO"...), oferta a chapa dirigido (tarefa em oferta = ainda sem chapa alocado: o chapa dirigido não aceitou)
+ * e vagas extras (flag PlannedExtraQty do Meu Chapa).
  *
  * Sem imports de propósito (mesmo motivo de fasesConfirmacao.ts): db.ts usa isto ao abrir o banco.
  */
@@ -12,6 +13,8 @@ export type TarefaExtras = {
   chapa_em_oferta?: string | null;
   /** Quando a tarefa foi criada no Meu Chapa (ISO, fuso de Brasília). */
   criada_em?: string | null;
+  /** Vagas EXTRAS além das solicitadas (PlannedExtraQty). O total de vagas (quantidade_chapas) já as inclui. */
+  vagas_extras?: number | null;
 };
 
 type Banco = {
@@ -25,6 +28,7 @@ const COLUNAS: Array<[string, string]> = [
   ["em_oferta", "INTEGER NOT NULL DEFAULT 0"],
   ["chapa_em_oferta", "TEXT"],
   ["criada_em", "TEXT"],
+  ["vagas_extras", "INTEGER NOT NULL DEFAULT 0"],
 ];
 
 async function colunasDe(db: Banco): Promise<Set<string>> {
@@ -32,7 +36,7 @@ async function colunasDe(db: Banco): Promise<Set<string>> {
 }
 
 /**
- * Cria (idempotente) as colunas das quatro informações em `tarefas` — em tempo de execução, como as das fases de
+ * Cria (idempotente) as colunas das informações extras em `tarefas` — em tempo de execução, como as das fases de
  * confirmação, pra não depender de numeração de migration. Devolve se TODAS existem depois (false = tabela ainda
  * não criada ou ALTER impossível: quem chama segue sem elas).
  */
@@ -72,6 +76,18 @@ export function remessaCurta(remessa: string, max = 24): string {
 }
 
 export const estaEmOferta = (t: TarefaExtras): boolean => t.em_oferta === true || (typeof t.em_oferta === "number" && t.em_oferta !== 0);
+
+/** Quantas vagas extras a tarefa tem (inteiro >= 0; vazio, texto ou negativo = 0). */
+export function vagasExtras(t: TarefaExtras): number {
+  const n = Math.trunc(Number(t.vagas_extras ?? 0));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** Texto do hover: "2 vagas extras (4 solicitadas + 2 extras)". O total só entra se for coerente com as extras. */
+export function tituloDasExtras(extras: number, total?: number | null): string {
+  const base = `${extras} ${extras === 1 ? "vaga extra" : "vagas extras"}, além das solicitadas`;
+  return total && total > extras ? `${base} (${total - extras} solicitadas + ${extras} ${extras === 1 ? "extra" : "extras"})` : base;
+}
 
 /** "Descarga · Remessa CTE 123" — o complemento que entra nas mensagens e nas listas. */
 export function resumoDaTarefa(t: TarefaExtras, maxRemessa = 24): string {

@@ -164,14 +164,14 @@ describe("sync — nome da coluna tolerante e diagnóstico do que o card trouxe"
     const d = JSON.parse(localStorage.getItem("mcm_metabase_colunas")!);
     expect(d.origem).toBe("metabase");
     expect(d.colunas).toContain("Remessa");
-    expect(d.achadas).toEqual({ remessa: "Remessa", tipo_trabalho: null, em_oferta: "Em Oferta", chapa_em_oferta: null, criada_em: null });
+    expect(d.achadas).toEqual({ remessa: "Remessa", tipo_trabalho: null, em_oferta: "Em Oferta", chapa_em_oferta: null, criada_em: null, vagas_extras: null });
   });
 
   it("card que NÃO traz as colunas fica registrado como faltando (e o gravado é preservado)", async () => {
     await ingestTarefas([linha({ Remessa: "R1", "Tipo de Trabalho": "Descarga" })]);
     await ingestTarefas([linha()]); // o card deixou de trazer
     const d = JSON.parse(localStorage.getItem("mcm_metabase_colunas")!);
-    expect(d.achadas).toEqual({ remessa: null, tipo_trabalho: null, em_oferta: null, chapa_em_oferta: null, criada_em: null });
+    expect(d.achadas).toEqual({ remessa: null, tipo_trabalho: null, em_oferta: null, chapa_em_oferta: null, criada_em: null, vagas_extras: null });
     expect(tarefa()).toMatchObject({ remessa: "R1", tipo_trabalho: "Descarga" });
   });
 
@@ -202,5 +202,63 @@ describe("sync — data de criação da tarefa (seção Em análise)", () => {
     await ingestTarefas([linha({ "Data de Criação": "2026-11-18T09:30:00" })]);
     await ingestTarefas([linha()]); // o card deixou de trazer
     expect(criada()).toBe("2026-11-18T09:30:00-03:00");
+  });
+});
+
+describe("sync — vagas extras (selo '+N extras')", () => {
+  const dados = (id = 100) =>
+    h.db.prepare("SELECT vagas_extras, quantidade_chapas FROM tarefas WHERE id_tarefa = ?").get(id) as { vagas_extras: number; quantidade_chapas: number };
+
+  it("lê 'Vagas Extras' por nome de coluna; o total de vagas segue sendo o 'Quantidade de Chapas'", async () => {
+    await ingestTarefas([linha({ "Quantidade de Chapas": 6, "Vagas Extras": 2 })]);
+    expect(dados()).toEqual({ vagas_extras: 2, quantidade_chapas: 6 });
+  });
+
+  it("sem extras (0, vazio, null, texto, negativo) grava 0, nunca nulo", async () => {
+    for (const [i, valor] of [0, "", null, "abc", -3].entries()) {
+      await ingestTarefas([linha({ "ID Tarefa": 400 + i, "Vagas Extras": valor })]);
+      expect(dados(400 + i).vagas_extras).toBe(0);
+    }
+    await ingestTarefas([linha({ "ID Tarefa": 450, "Vagas Extras": "3" })]); // o export pode devolver texto
+    expect(dados(450).vagas_extras).toBe(3);
+  });
+
+  it("um chapa por linha: o valor é da tarefa, repetido em cada linha — não soma", async () => {
+    await ingestTarefas([
+      linha({ "Nome do Chapa": "Ana", "Vagas Extras": 2, "Quantidade de Chapas": 6 }),
+      linha({ "Nome do Chapa": "Bia", "Vagas Extras": 2, "Quantidade de Chapas": 6 }),
+      linha({ "Nome do Chapa": "Caio", "Vagas Extras": 2, "Quantidade de Chapas": 6 }),
+    ]);
+    expect(dados().vagas_extras).toBe(2);
+  });
+
+  it("o sync seguinte acompanha: as extras podem mudar ou sumir (card com a coluna presente)", async () => {
+    await ingestTarefas([linha({ "Vagas Extras": 2 })]);
+    await ingestTarefas([linha({ "Vagas Extras": 3 })]);
+    expect(dados().vagas_extras).toBe(3);
+    await ingestTarefas([linha({ "Vagas Extras": 0 })]);
+    expect(dados().vagas_extras).toBe(0);
+  });
+
+  it("fonte SEM a coluna (CSV antigo, Central) preserva o que já estava gravado", async () => {
+    await ingestTarefas([linha({ "Vagas Extras": 2 })]);
+    await ingestTarefas([linha()]);
+    expect(dados().vagas_extras).toBe(2);
+  });
+
+  it("banco antigo sem a coluna: ela é criada sozinha e a tarefa antiga fica com 0", async () => {
+    banco(false);
+    h.db.exec("INSERT INTO tarefas (id_tarefa, data_tarefa, empresa) VALUES (7, '2026-11-20T10:00:00', 'ACME')");
+    await ingestTarefas([linha({ "Vagas Extras": 2 })]);
+    expect(dados().vagas_extras).toBe(2);
+    expect(dados(7).vagas_extras).toBe(0);
+  });
+
+  it("muitas tarefas de uma vez (lotes de 36): todas gravadas com as suas extras", async () => {
+    const rows = Array.from({ length: 95 }, (_, i) => linha({ "ID Tarefa": 2000 + i, "Vagas Extras": i % 4 }));
+    await ingestTarefas(rows);
+    expect(dados(2000 + 94).vagas_extras).toBe(94 % 4);
+    expect(dados(2000 + 37).vagas_extras).toBe(37 % 4);
+    expect((h.db.prepare("SELECT COUNT(*) n FROM tarefas WHERE id_tarefa >= 2000").get() as { n: number }).n).toBe(95);
   });
 });

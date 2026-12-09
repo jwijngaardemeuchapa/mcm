@@ -176,6 +176,7 @@ export type OpenTask = {
   tipo_trabalho?: string | null;
   em_oferta?: number | null;
   chapa_em_oferta?: string | null;
+  vagas_extras?: number | null;
   // Vínculo tarefa→endereço (tarefa_enderecos): base do agrupamento de tarefas iguais.
   endereco_id?: string | null;
   // Só no card de GRUPO (lib/agrupamentoTarefas.ts): tarefas do mesmo cliente + endereço + horário
@@ -3475,7 +3476,7 @@ export default function BIDDashboard() {
         db.select<{ cnt: number }[]>("SELECT COUNT(*) as cnt FROM chapa_registry").catch(() => [{ cnt: 0 }]),
         db.select<OpenTask[]>(`
           SELECT t.id_tarefa, t.empresa, t.data_tarefa, t.cidade_uf, t.quantidade_chapas, t.status_tarefa,
-            t.remessa, t.tipo_trabalho, t.em_oferta, t.chapa_em_oferta,
+            t.remessa, t.tipo_trabalho, t.em_oferta, t.chapa_em_oferta, t.vagas_extras,
             (SELECT COUNT(*) FROM chapas c WHERE c.id_tarefa = t.id_tarefa
              AND c.nome_chapa IS NOT NULL AND c.status_contato != 'removido') as alocados
           FROM tarefas t
@@ -4752,7 +4753,7 @@ function BloqueadosTab() {
         `),
         db.select<OpenTask[]>(`
           SELECT t.id_tarefa, t.empresa, t.data_tarefa, t.cidade_uf, t.quantidade_chapas, t.status_tarefa,
-            t.remessa, t.tipo_trabalho, t.em_oferta, t.chapa_em_oferta,
+            t.remessa, t.tipo_trabalho, t.em_oferta, t.chapa_em_oferta, t.vagas_extras,
             (SELECT COUNT(*) FROM chapas c WHERE c.id_tarefa = t.id_tarefa
              AND c.nome_chapa IS NOT NULL AND c.status_contato != 'removido') as alocados
           FROM tarefas t

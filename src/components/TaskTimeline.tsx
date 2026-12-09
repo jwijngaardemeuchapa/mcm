@@ -2,8 +2,8 @@ import React, { useMemo, useRef, useEffect, useCallback } from "react";
 import { type TaskWithChapas, UnreadDot, fmtElapsed } from "./TaskCard";
 import { fmtSP, todayDateISO_SP, nowSP } from "@/lib/datetime";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
-import { Building2, Clock, Users, CheckCircle2, BadgeCheck, LocateFixed, Hourglass, Package, Tag, AlertTriangle, Info, Layers } from "lucide-react";
-import { estaEmOferta, textoOuNulo } from "@/lib/tarefaExtras";
+import { Building2, Clock, Users, CheckCircle2, BadgeCheck, LocateFixed, Hourglass, Package, Tag, AlertTriangle, Info, Layers, Plus } from "lucide-react";
+import { estaEmOferta, textoOuNulo, tituloDasExtras, vagasExtras } from "@/lib/tarefaExtras";
 import { computeTaskState, taskSeverityBlockClass, severityLabel } from "@/lib/taskState";
 import { readSettings } from "@/lib/settings";
 import { last11Digits } from "@/lib/umbler";
@@ -203,6 +203,12 @@ export function TaskTimeline({ tasks, onTaskClick }: TaskTimelineProps) {
                     <div className="text-[11px] flex items-center gap-1 opacity-90 whitespace-nowrap">
                       <Users className="h-3 w-3 shrink-0" />
                       {t.confirmados}/{t.totalVagas}
+                      {vagasExtras(t) > 0 && (
+                        <span className="inline-flex items-center ml-0.5" title={tituloDasExtras(vagasExtras(t), t.totalVagas)}>
+                          <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {vagasExtras(t)} {vagasExtras(t) === 1 ? "extra" : "extras"}
+                        </span>
+                      )}
                       {t.grupo && (
                         <span className="inline-flex items-center gap-0.5 ml-1" title={`Grupo de ${t.grupo.ids.length} tarefas`}>
                           <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -226,6 +232,9 @@ export function TaskTimeline({ tasks, onTaskClick }: TaskTimelineProps) {
                   )}
                   {textoOuNulo(t.tipo_trabalho) && (
                     <div className="flex items-center gap-1.5"><Tag className="h-3 w-3" /> {t.tipo_trabalho}</div>
+                  )}
+                  {vagasExtras(t) > 0 && (
+                    <div className="flex items-center gap-1.5"><Plus className="h-3 w-3" /> {tituloDasExtras(vagasExtras(t), t.totalVagas)}</div>
                   )}
                   {textoOuNulo(t.remessa) && (
                     <div className="flex items-center gap-1.5 break-all"><Package className="h-3 w-3 shrink-0" /> Remessa: {t.remessa}</div>

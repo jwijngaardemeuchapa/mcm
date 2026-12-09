@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import {
   estaEmOferta, garantirColunasDaTarefa, lerSimNao, linhaTipoRemessaPlanilha, remessaCurta, resumoDaTarefa, tarefaCasaBusca, textoOuNulo,
+  tituloDasExtras, vagasExtras,
 } from "./tarefaExtras";
 
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
@@ -84,6 +85,15 @@ describe("garantirColunasDaTarefa", () => {
     expect(db.prepare("SELECT remessa, em_oferta FROM tarefas").get()).toEqual({ remessa: "CTE 1", em_oferta: 1 });
   });
 
+  it("cria vagas_extras e a tarefa antiga ganha 0 (nunca nulo)", async () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec("CREATE TABLE tarefas (id_tarefa INTEGER PRIMARY KEY, empresa TEXT)");
+    db.exec("INSERT INTO tarefas (id_tarefa, empresa) VALUES (1, 'ACME')");
+    await garantirColunasDaTarefa(adaptador(db));
+    expect(colunas(db)).toContain("vagas_extras");
+    expect((db.prepare("SELECT vagas_extras FROM tarefas").get() as { vagas_extras: number }).vagas_extras).toBe(0);
+  });
+
   it("tarefa antiga ganha em_oferta = 0 (nunca nulo)", async () => {
     const db = new DatabaseSync(":memory:");
     db.exec("CREATE TABLE tarefas (id_tarefa INTEGER PRIMARY KEY, empresa TEXT)");
@@ -109,5 +119,25 @@ describe("garantirColunasDaTarefa", () => {
     const a = adaptador(db);
     const r = await Promise.all([garantirColunasDaTarefa(a), garantirColunasDaTarefa(a)]);
     expect(r).toEqual([true, true]);
+  });
+});
+
+describe("vagasExtras / tituloDasExtras", () => {
+  it("vagas extras: inteiro >= 0; vazio, texto, negativo e decimal viram 0 ou inteiro", () => {
+    expect(vagasExtras({ vagas_extras: 2 })).toBe(2);
+    expect(vagasExtras({ vagas_extras: 2.9 })).toBe(2);
+    for (const v of [0, -1, null, undefined, Number.NaN]) expect(vagasExtras({ vagas_extras: v as number | null | undefined })).toBe(0);
+    expect(vagasExtras({})).toBe(0);
+  });
+
+  it("hover: singular e plural; com total coerente mostra 'solicitadas + extras'", () => {
+    expect(tituloDasExtras(1)).toBe("1 vaga extra, além das solicitadas");
+    expect(tituloDasExtras(2)).toBe("2 vagas extras, além das solicitadas");
+    expect(tituloDasExtras(2, 6)).toBe("2 vagas extras, além das solicitadas (4 solicitadas + 2 extras)");
+    expect(tituloDasExtras(1, 3)).toBe("1 vaga extra, além das solicitadas (2 solicitadas + 1 extra)");
+  });
+
+  it("total desconhecido ou menor/igual às extras: não inventa a conta", () => {
+    for (const total of [undefined, null, 0, 2, 1]) expect(tituloDasExtras(2, total)).toBe("2 vagas extras, além das solicitadas");
   });
 });

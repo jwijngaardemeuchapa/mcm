@@ -149,6 +149,7 @@ export type TaskWithChapas = {
   em_oferta?: number | boolean | null;
   chapa_em_oferta?: string | null;
   criada_em?: string | null;
+  vagas_extras?: number | null;
   // Vínculo tarefa→endereço (Metabase, tabela tarefa_enderecos): base do agrupamento de tarefas iguais.
   endereco_id?: string | null;
   // Presente só no card de GRUPO (lib/agrupamentoTarefas.ts): tarefas do mesmo cliente + endereço +

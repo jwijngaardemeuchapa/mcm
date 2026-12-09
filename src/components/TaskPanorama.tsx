@@ -20,8 +20,8 @@ import { last11Digits } from "@/lib/umbler";
 import { useUnreadChats } from "@/lib/WatcherContext";
 import { useVersaoDaFaseFup } from "@/lib/useFaseFup";
 import { estaEmAnalise } from "@/lib/emAnalise";
-import { OfertaBadge } from "@/components/TarefaInfo";
-import { estaEmOferta, resumoDaTarefa } from "@/lib/tarefaExtras";
+import { ExtrasBadge, OfertaBadge } from "@/components/TarefaInfo";
+import { estaEmOferta, resumoDaTarefa, vagasExtras } from "@/lib/tarefaExtras";
 
 function csvExported(id: number) {
   try {
@@ -309,6 +309,7 @@ function PanoramaRow({
             </span>
           )}
           {estaEmOferta(task) && <OfertaBadge chapa={task.chapa_em_oferta} compacto />}
+          <ExtrasBadge extras={vagasExtras(task)} total={task.quantidade_chapas} />
         </div>
         <div
           className="text-[11px] text-muted-foreground truncate"
