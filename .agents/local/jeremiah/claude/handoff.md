@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-09 (mais recente):** **main v1.0.83 PUBLICADA, assinada e verificada** (substitui as notas "SEM release" logo abaixo): selo "+N extras" (vagas extras) nas telas. Main sincronizada com o GitHub. Aguardando validação em uso real: Integrações → "Último sync" mostra "Vagas Extras" ✓. Beta não lançada e sem o selo (port adiado até o catch-up da beta).
+
+---
+
 **ATUALIZAÇÃO 2026-12-09 (mais recente):** em `main`, SEM push e SEM release (seria v1.0.83): selo **"+N extras"** (flag `PlannedExtraQty`) nos Cards, Panorama, Timeline, detalhe e BID. **Metabase já alterado (autorizado):** coluna "Vagas Extras" no card 517 e visível nos 1290/1289 — o app v1.0.82 em uso ignora a coluna (sem efeito). Depois de publicar: Integrações → "Último sync" deve mostrar "Vagas Extras" ✓. Beta lê pela Central: selo inerte lá. **Beta: port ADIADO** — o cherry-pick de 1b3f0b6 conflita em 10 arquivos porque a beta ainda não tem a coluna `criada_em` (nem o resto da v1.0.78–81); refazer junto com o catch-up da beta.
 
 ---
