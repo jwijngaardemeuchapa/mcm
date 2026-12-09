@@ -310,3 +310,8 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Todo disparo automático passa por `carregarEmpresasVisiveis()` — o mesmo recorte de empresas que o analista vê.
 **Why:** o FUP agendado não olhava nem a carteira, e o de chapa novo ignorava empresas ocultas e o filtro da tela.
 **How to apply:** ao criar um envio sem clique, use o helper; se o Dashboard ganhar outro filtro de EMPRESA, ele entra no helper.
+
+## 2026-12-09 [metabase, coluna nova]
+**Rule:** Coluna nova no card 517 só chega ao MCM se também entrar no fim de `visualization_settings.table.columns` dos cards 1290 e 1289 (PUT), e se confere pelo export `/query/json`.
+**Why:** o export só traz as colunas habilitadas na lista; o 1290/1289 têm lista explícita (a 517 sozinha não basta, como já tinha acontecido com Remessa/Tipo).
+**How to apply:** antes de editar, copie 517/1290/1289; acrescente a coluna no FIM do SELECT; habilite o item nos dois cards; rode o export e leia só os nomes das colunas.

@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-09 (mais recente):** em `main`, SEM push e SEM release (seria v1.0.83): selo **"+N extras"** (flag `PlannedExtraQty`) nos Cards, Panorama, Timeline, detalhe e BID. **Metabase já alterado (autorizado):** coluna "Vagas Extras" no card 517 e visível nos 1290/1289 — o app v1.0.82 em uso ignora a coluna (sem efeito). Depois de publicar: Integrações → "Último sync" deve mostrar "Vagas Extras" ✓. Beta lê pela Central: selo inerte lá.
+
+---
+
 **ATUALIZAÇÃO 2026-12-08 (mais recente):** **main v1.0.82 PUBLICADA, assinada e verificada** (substitui as notas "SEM push e SEM release" logo abaixo): FUP automático só para empresas visíveis; grupo só do mesmo tipo de trabalho; link da tarefa em cada chapa. Main sincronizada com o GitHub. Aguardando validação em uso real. Beta não lançada (commits só locais).
 
 ---
