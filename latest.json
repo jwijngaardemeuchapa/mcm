@@ -1,11 +1,11 @@
 {
-  "version": "1.0.82",
-  "notes": "FUP automático sai só para as empresas visíveis no dashboard (carteira selecionada, sem as ocultas e respeitando o filtro de empresa). Tarefas agrupadas só se juntam quando o tipo de trabalho também é o mesmo, e cada chapa do grupo mostra o link da tarefa em que está.",
-  "pub_date": "2026-12-08T18:15:42Z",
+  "version": "1.0.83",
+  "notes": "Selo \"+N extras\" nos Cards, Panorama, Timeline e BID: mostra quantas vagas da tarefa foram pedidas além das solicitadas (a flag de extras do Meu Chapa). Elas já estão no total de vagas; o selo só informa. No card de grupo, as extras somam.",
+  "pub_date": "2026-12-09T10:33:34Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFMwNEpLMFU2NVlHd1YzYjBGL1pLbHJFbHgrL1BRMHRjUVdiekQ3dTdCYjlZbmhXUEFTbXd1VGl4Rm0xS3l3VjIvM0ltbUxQS3VySGZVNVFBajdiM3dBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NzUzNjk4CWZpbGU6TUNNXzEuMC44Ml94NjQtc2V0dXAuZXhlClFnYXYyWHRjWkdrUWJyODVadE9XWDU1QjJkVmkwaFRTOU54cHlyYU81UzNBQnJXNlAxSjVrWW5iOHJnWHdvZmxLWlBSYUJWaWo0MGpXVWJjOEJPRENBPT0K",
-      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.82/MCM_1.0.82_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFhSOHBEQjVHdElKZFFjT3UrVzFsaE1iUTZhUjdKekszRzUvaG5hclZTL1llQUZIeC85L1NEVndJMFQ4VHBkRkNubjRvdXB1T01BREFuemtRTERIL2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODEyMzYxCWZpbGU6TUNNXzEuMC44M194NjQtc2V0dXAuZXhlCmtSRVhaWlUvaVIrQTVsdXVESmFyTitBMHp6YTBhK2RvcWNSMjhLNGVnOEFXYzR6R0lCRVhNVVV6Uk5VbGF4MUtiNng4SkI5L0w2RS81dVkrdU5laUNBPT0K",
+      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.83/MCM_1.0.83_x64-setup.exe"
     }
   }
 }
