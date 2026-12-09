@@ -775,8 +775,8 @@ export default function Ajuda() {
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-3">
             <Sparkles className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span className="text-xs text-success font-medium leading-relaxed">
-              <strong>v1.0.83 — Vagas extras:</strong>{" "}
-              o selo <strong>"+N extras"</strong> aparece nos Cards, Panorama, Timeline e BID quando a tarefa tem vagas pedidas além das solicitadas (a flag de extras do Meu Chapa). Elas já estão no total de vagas; o selo só informa. No card de grupo, as extras somam.
+              <strong>v1.0.84 — Confirmar o FUP na mão e atualização ao abrir:</strong>{" "}
+              quem confirmou só o PréFUP agora tem o botão <strong>"Confirmar FUP"</strong> na linha do chapa (e no painel da tarefa), em vez de ficar sem ação. E o MCM <strong>confere se há versão nova ao abrir</strong> e pergunta se você quer atualizar agora ou depois (não interrompe disparos em andamento).
             </span>
           </div>
         )}

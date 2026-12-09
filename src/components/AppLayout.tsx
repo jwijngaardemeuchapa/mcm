@@ -12,6 +12,7 @@ import { useUndo } from "@/lib/undo";
 import { ThemeToggle } from "./ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
 import { DailyBriefing } from "./DailyBriefing";
+import { AtualizacaoDialog } from "./AtualizacaoDialog";
 import { CarteiraSelector } from "./CarteiraSelector";
 import { useKeyboardNav, type NavShortcut } from "@/lib/useKeyboardNav";
 import { useScheduledFup } from "@/lib/useScheduledFup";
@@ -125,6 +126,7 @@ export default function AppLayout() {
     <SidebarProvider>
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} />
       <DailyBriefing />
+      <AtualizacaoDialog />
       {autoFupPending && (
         <AutoFupConfirmDialog
           pending={autoFupPending}

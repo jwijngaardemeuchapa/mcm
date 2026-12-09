@@ -91,6 +91,7 @@ import { useUnreadChats } from "@/lib/WatcherContext";
 import { aguardaReforcoDeFup, atualizarChapa, comFlagManual, confirmarManualEmLote, entraNoFupEmMassa } from "@/lib/fasesConfirmacao";
 import { emJanelaDeFup } from "@/lib/prefup";
 import { FasesChip } from "@/components/FasesChip";
+import { BotaoConfirmar } from "@/components/BotaoConfirmar";
 import { FaseFupResumo } from "@/components/FaseFupResumo";
 import {
   anteciparFaseFup,
@@ -2167,6 +2168,7 @@ function ChapaRowView({
                 : "FUP não enviado"}
             </span>
           </div>
+          <BotaoConfirmar chapa={chapa} onConfirm={onConfirm} tamanho="card" />
           {conversaTrigger}
           {conversaSheet}
           <RowMenu chapa={chapa} onRemove={onRemove} onEditPhone={onEditPhone} onUndoOutcome={onUndoOutcome} onContact3C={() => onContact(chapa, "ligacao_3c")} />
@@ -2182,7 +2184,7 @@ function ChapaRowView({
           </span>
           {conversaTrigger}
           {conversaSheet}
-          <RowMenu chapa={chapa} onRemove={onRemove} onEditPhone={onEditPhone} onUndoOutcome={onUndoOutcome} onContact3C={() => onContact(chapa, "ligacao_3c")} />
+          <RowMenu chapa={chapa} onConfirmFup={aguardaReforcoDeFup(chapa) ? onConfirm : undefined} onRemove={onRemove} onEditPhone={onEditPhone} onUndoOutcome={onUndoOutcome} onContact3C={() => onContact(chapa, "ligacao_3c")} />
         </>
       ) : isNoResponse ? (
         <>
@@ -2410,6 +2412,7 @@ function ChapaRowView({
 
 function RowMenu({
   chapa,
+  onConfirmFup,
   onContact3C,
   onNoResponse,
   onRemove,
@@ -2417,6 +2420,8 @@ function RowMenu({
   onUndoOutcome,
 }: {
   chapa: TaskWithChapas["chapas"][number];
+  /** Confirmou só o PréFUP: registra o FUP na mão (fora da janela do FUP não há botão na linha). */
+  onConfirmFup?: () => void;
   onContact3C?: () => void;
   onNoResponse?: () => void;
   onRemove: () => void;
@@ -2435,6 +2440,12 @@ function RowMenu({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
+        {onConfirmFup && (
+          <DropdownMenuItem onClick={onConfirmFup}>
+            <Check className="h-3.5 w-3.5 mr-1.5 opacity-60" />
+            Confirmar FUP na mão
+          </DropdownMenuItem>
+        )}
         {onUndoOutcome && (
           <DropdownMenuItem onClick={onUndoOutcome}>
             Reabrir / desfazer

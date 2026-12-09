@@ -51,6 +51,7 @@ import { useUnreadChats } from "@/lib/WatcherContext";
 import { atualizarChapa, comFlagManual, confirmarManualEmLote, entraNoFupEmMassa } from "@/lib/fasesConfirmacao";
 import { emJanelaDeFup } from "@/lib/prefup";
 import { FasesChip } from "@/components/FasesChip";
+import { BotaoConfirmar } from "@/components/BotaoConfirmar";
 import { TarefaInfo } from "@/components/TarefaInfo";
 import { GrupoBadge } from "@/components/GrupoBadge";
 import { FaseFupResumo } from "@/components/FaseFupResumo";
@@ -1070,14 +1071,11 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
               </div>
               {selectedChapa && (
                 <div className="shrink-0 border-b border-border px-3 py-1.5 flex items-center gap-1.5 flex-wrap">
-                  <Button
-                    size="sm"
-                    className="h-6 text-[11px] gap-1 bg-success hover:bg-success/90 text-success-foreground"
-                    onClick={() => updateChapaStatus(selectedChapa.id, { status_contato: "confirmado", data_contato: new Date().toISOString() }, `confirmar ${selectedChapa.nome_chapa}`)}
-                    disabled={selectedChapa.status_contato === "confirmado"}
-                  >
-                    <Check className="h-3 w-3" /> Confirmar
-                  </Button>
+                  <BotaoConfirmar
+                    chapa={selectedChapa}
+                    tamanho="painel"
+                    onConfirm={() => updateChapaStatus(selectedChapa.id, { status_contato: "confirmado", data_contato: new Date().toISOString() }, `confirmar ${selectedChapa.nome_chapa}`)}
+                  />
 
                   {selectedChapa.telefone_chapa && umblerReady && (
                     chapaPendingAction === "fup" ? (

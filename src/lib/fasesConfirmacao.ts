@@ -58,6 +58,14 @@ export function comFlagManual<T extends Record<string, unknown>>(patch: T, quand
   return { ...patch, fup_confirmado_em: (patch.data_contato as string | undefined) ?? quando };
 }
 
+/**
+ * O analista pode confirmar o chapa na mão (conta como FUP)? Sim pra quem ainda não confirmou e pra quem confirmou
+ * SÓ o PréFUP (ligou ou conversou e quer registrar o FUP). Não pra quem já está com o FUP confirmado.
+ */
+export function podeConfirmarFupNaMao(c: ChapaFases): boolean {
+  return c.status_contato !== "confirmado" || aguardaReforcoDeFup(c);
+}
+
 /* ── banco ─────────────────────────────────────────────────────────────────── */
 
 type BancoFases = {

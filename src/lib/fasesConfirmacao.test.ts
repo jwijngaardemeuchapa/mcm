@@ -12,6 +12,7 @@ import {
   flagsDaResposta,
   garantirFasesConfirmacao,
   marcarFupDoReforco,
+  podeConfirmarFupNaMao,
 } from "./fasesConfirmacao";
 import { emJanelaDeFup } from "./prefup";
 
@@ -36,6 +37,27 @@ const linha = (db: Banco, id: string) =>
   db.prepare("SELECT status_contato s, prefup_confirmado_em p, fup_confirmado_em f, confirmado_via v FROM chapas WHERE id = ?").get(id) as {
     s: string; p: string | null; f: string | null; v: string | null;
   };
+
+describe("podeConfirmarFupNaMao — o botão de confirmar na mão", () => {
+  const c = (status: string, p: string | null, f: string | null) => ({ status_contato: status, prefup_confirmado_em: p, fup_confirmado_em: f });
+
+  it("quem ainda não confirmou pode (pendente, não respondeu, cancelado, removido)", () => {
+    for (const s of ["pendente", "nao_respondeu", "cancelado", "removido"]) expect(podeConfirmarFupNaMao(c(s, null, null))).toBe(true);
+  });
+
+  it("quem confirmou SÓ o PréFUP pode confirmar o FUP na mão (o bug: o botão ficava desabilitado)", () => {
+    expect(podeConfirmarFupNaMao(c("confirmado", "2026-12-09T10:00:00Z", null))).toBe(true);
+  });
+
+  it("quem já está com o FUP confirmado não precisa (com ou sem PréFUP)", () => {
+    expect(podeConfirmarFupNaMao(c("confirmado", "2026-12-09T10:00:00Z", "2026-12-09T14:00:00Z"))).toBe(false);
+    expect(podeConfirmarFupNaMao(c("confirmado", null, "2026-12-09T14:00:00Z"))).toBe(false);
+  });
+
+  it("confirmado sem nenhuma flag (registro antigo) segue sem botão", () => {
+    expect(podeConfirmarFupNaMao(c("confirmado", null, null))).toBe(false);
+  });
+});
 
 describe("regras puras das fases", () => {
   const c = (status: string, p?: string | null, f?: string | null) => ({ status_contato: status, prefup_confirmado_em: p, fup_confirmado_em: f });
@@ -153,6 +175,22 @@ describe("gravações das fases", () => {
     expect(linha(db, "a")).toEqual({ s: "confirmado", p: "T1", f: null, v: "prefup" });
     expect(linha(db, "b")).toEqual({ s: "confirmado", p: null, f: "T2", v: "fup" });
     expect(linha(db, "c")).toEqual({ s: "confirmado", p: null, f: "T3", v: null });
+  });
+
+  it("confirmar na mão quem só tinha o PréFUP: mantém o PréFUP e acrescenta o FUP (desfazer volta ao estado anterior)", async () => {
+    const db = await banco();
+    db.exec(`
+      INSERT INTO chapas (id,id_tarefa,nome_chapa,status_contato,data_contato,canal_contato,confirmado_via) VALUES ('a',1,'A','confirmado','2026-12-09T10:00:00Z','umbler_talk','prefup');
+      UPDATE chapas SET prefup_confirmado_em = '2026-12-09T10:00:00Z' WHERE id = 'a';
+    `);
+    // o mesmo patch que o botão manda (TaskCard / painel): comFlagManual acrescenta a flag do FUP
+    const patch = comFlagManual({ status_contato: "confirmado", data_contato: "2026-12-09T15:00:00Z" });
+    await atualizarChapa(adaptador(db), "a", patch);
+    expect(linha(db, "a")).toMatchObject({ s: "confirmado", p: "2026-12-09T10:00:00Z", f: "2026-12-09T15:00:00Z" });
+    // desfazer (mesmo UPDATE do revert): volta a confirmar só o PréFUP
+    db.prepare("UPDATE chapas SET status_contato = ?, data_contato = ?, fup_confirmado_em = ? WHERE id = ?").run("confirmado", "2026-12-09T10:00:00Z", null, "a");
+    expect(linha(db, "a")).toMatchObject({ s: "confirmado", p: "2026-12-09T10:00:00Z", f: null });
+    expect(podeConfirmarFupNaMao({ status_contato: "confirmado", prefup_confirmado_em: linha(db, "a").p, fup_confirmado_em: linha(db, "a").f })).toBe(true);
   });
 
   it("marcarFupDoReforco só marca com FUP disparado DEPOIS da confirmação do PréFUP, e uma vez", async () => {

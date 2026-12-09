@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-09 (mais recente):** em `main`, SEM push e SEM release (seria v1.0.84): (1) **"Confirmar FUP" na mão** para quem confirmou só o PréFUP (linha do card, painel de detalhe e menu "…") — antes ficava sem ação/desabilitado; (2) **MCM confere atualização ao abrir** e oferece "Atualizar agora / Depois" (não empilha com o resumo do dia, não atualiza com disparo em andamento). 612 testes, typecheck 14. A oferta ao abrir só vale para quem já tiver a versão nova instalada (quem está na v1.0.83 atualiza uma vez por Integrações). Diálogo de atualização só testado em teste/mocks; conferir no app real depois da release. Beta: port pendente.
+
+---
+
 **ATUALIZAÇÃO 2026-12-09 (mais recente):** **main v1.0.83 PUBLICADA, assinada e verificada** (substitui as notas "SEM release" logo abaixo): selo "+N extras" (vagas extras) nas telas. Main sincronizada com o GitHub. Aguardando validação em uso real: Integrações → "Último sync" mostra "Vagas Extras" ✓. Beta não lançada e sem o selo (port adiado até o catch-up da beta).
 
 ---

@@ -315,3 +315,13 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Coluna nova no card 517 só chega ao MCM se também entrar no fim de `visualization_settings.table.columns` dos cards 1290 e 1289 (PUT), e se confere pelo export `/query/json`.
 **Why:** o export só traz as colunas habilitadas na lista; o 1290/1289 têm lista explícita (a 517 sozinha não basta, como já tinha acontecido com Remessa/Tipo).
 **How to apply:** antes de editar, copie 517/1290/1289; acrescente a coluna no FIM do SELECT; habilite o item nos dois cards; rode o export e leia só os nomes das colunas.
+
+## 2026-12-09 [ui, estados, botões]
+**Rule:** Botão de ação nunca fica só "desabilitado" quando o estado intermediário ainda precisa de ação — ofereça a ação certa do estado (aqui: "Confirmar FUP" para quem confirmou só o PréFUP).
+**Why:** a v1.0.78 criou o estado "Aguardando FUP" mas só tratou a exibição; o botão de confirmar seguiu travado em "confirmado = fim", e o analista ficou sem como registrar uma confirmação por telefone.
+**How to apply:** ao criar um estado novo, liste as ações possíveis em CADA tela onde a linha aparece (card, painel de detalhe, menu "…", alarme) e centralize a regra numa função pura testada (`podeConfirmarFupNaMao`).
+
+## 2026-12-09 [updater, abertura]
+**Rule:** Oferta de atualização na abertura espera o boot (`mcm:startup-done`), não empilha com outro diálogo e nunca reinicia com disparo em andamento.
+**Why:** diálogo do Radix aberto atrás da tela de boot trava os cliques da página; reiniciar no meio de um FUP em massa/BID interrompe o envio.
+**How to apply:** use `useAtualizacaoAoAbrir` (injeção de dependências p/ teste); falha de rede é silenciosa; quem está na versão anterior só recebe o aviso depois de instalar uma versão que já tem o código.
