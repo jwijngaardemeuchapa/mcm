@@ -330,3 +330,8 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Antes de ligar um campo a um conceito do negócio, confira se ele tem valor nas tarefas de HOJE e compare com um exemplo que o usuário reconhece.
 **Why:** escolhi `PlannedExtraQty` pelo nome; ele quase nunca é preenchido. As linhas extras reais são `WorkersQty` acima do solicitado — o selo saiu vazio na v1.0.83.
 **How to apply:** ao achar o campo, rode a contagem do dia (quantas tarefas têm valor) e mostre 2–3 tarefas de exemplo ao usuário antes de editar o card.
+
+## 2026-12-10 [central, supabase, auditoria]
+**Rule:** Gatilho de histórico em tabela que recebe sync periódico precisa ignorar UPDATE sem mudança real, e o sync não deve regravar linha idêntica.
+**Why:** upsert a cada 5 min tocando ~10 mil linhas só para trocar `synced_at` gerou 124 GB de histórico em 5 semanas e deixou a Central lenta/cara.
+**How to apply:** compare `to_jsonb(OLD)` e `to_jsonb(NEW)` sem as colunas de controle (`synced_at`, `raw`); tabelas que são cópia de outro sistema não precisam de histórico; limpezas grandes rodam em job pg_cron (a query pelo Lovable cai em 504) numa transação só.

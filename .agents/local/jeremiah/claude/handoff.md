@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-10 (mais recente):** **Central (Lovable) enxugada: 125 GB → 1,2 GB** (autorizado). Histórico só registra mudança real; regravações do sync apagadas (mantidas ações de pessoas e mudanças de status/confirmação); migration Lovable 0001 com `skip_identical_update` em 10 tabelas e sem histórico nas tabelas-cópia. Sync conferido OK às 17:20 UTC. Erro 3C Plus 520 é anterior e externo. MCM: main com 2 commits locais (dfe4864, f05879b) + este de docs, SEM push e SEM release; beta com 32 commits locais sem push. Próximo (aguarda aprovação): indicador da Central, ações ao vivo, port da beta para a main.
+
+---
+
 **ATUALIZAÇÃO 2026-12-10 (mais recente):** Metabase card 517 — "Vagas Extras" agora = vagas atuais − solicitadas (antes PlannedExtraQty, quase sempre 0). Autorizado pelo usuário; cópia em `bkp_517/` (scratchpad). Export conferido (47 tarefas com extras hoje). O app não muda: o selo aparece no próximo sync. Main segue com 1 commit local de 09/12 (Confirmar FUP + atualização ao abrir) e este, SEM push e SEM release.
 
 ---
