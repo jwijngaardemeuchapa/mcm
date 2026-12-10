@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-10 (mais recente):** Metabase card 517 — "Vagas Extras" agora = vagas atuais − solicitadas (antes PlannedExtraQty, quase sempre 0). Autorizado pelo usuário; cópia em `bkp_517/` (scratchpad). Export conferido (47 tarefas com extras hoje). O app não muda: o selo aparece no próximo sync. Main segue com 1 commit local de 09/12 (Confirmar FUP + atualização ao abrir) e este, SEM push e SEM release.
+
+---
+
 **ATUALIZAÇÃO 2026-12-09 (mais recente):** em `main`, SEM push e SEM release (seria v1.0.84): (1) **"Confirmar FUP" na mão** para quem confirmou só o PréFUP (linha do card, painel de detalhe e menu "…") — antes ficava sem ação/desabilitado; (2) **MCM confere atualização ao abrir** e oferece "Atualizar agora / Depois" (não empilha com o resumo do dia, não atualiza com disparo em andamento). 612 testes, typecheck 14. A oferta ao abrir só vale para quem já tiver a versão nova instalada (quem está na v1.0.83 atualiza uma vez por Integrações). Diálogo de atualização só testado em teste/mocks; conferir no app real depois da release. Beta: port pendente.
 
 ---

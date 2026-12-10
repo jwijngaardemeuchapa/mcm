@@ -15,7 +15,7 @@ export const CAMPOS_DO_CARD: Array<{ campo: CampoDoCard; rotulo: string; nomes: 
   { campo: "chapa_em_oferta", rotulo: "Chapa em Oferta", nomes: ["Chapa em Oferta", "Chapa Oferta", "Chapa Dirigido"] },
   // Quando a tarefa foi criada no Meu Chapa (seção "Em análise" do Dashboard)
   { campo: "criada_em", rotulo: "Data de Criação", nomes: ["Data de Criação", "Data Criação", "Data de Criação da Tarefa", "Criada em", "Criado em", "Created At", "Created Date", "Task Created At"] },
-  // Flag de vagas extras (PlannedExtraQty): quantas das vagas da tarefa são além das solicitadas
+  // Vagas extras: quantas das vagas da tarefa são além das solicitadas (no card 517: vagas atuais − solicitadas)
   { campo: "vagas_extras", rotulo: "Vagas Extras", nomes: ["Vagas Extras", "Vagas Extra", "Extras", "Planned Extra Qty", "PlannedExtraQty"] },
 ];
 

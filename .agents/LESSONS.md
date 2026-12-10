@@ -325,3 +325,8 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Oferta de atualização na abertura espera o boot (`mcm:startup-done`), não empilha com outro diálogo e nunca reinicia com disparo em andamento.
 **Why:** diálogo do Radix aberto atrás da tela de boot trava os cliques da página; reiniciar no meio de um FUP em massa/BID interrompe o envio.
 **How to apply:** use `useAtualizacaoAoAbrir` (injeção de dependências p/ teste); falha de rede é silenciosa; quem está na versão anterior só recebe o aviso depois de instalar uma versão que já tem o código.
+
+## 2026-12-10 [metabase, vagas extras]
+**Rule:** Antes de ligar um campo a um conceito do negócio, confira se ele tem valor nas tarefas de HOJE e compare com um exemplo que o usuário reconhece.
+**Why:** escolhi `PlannedExtraQty` pelo nome; ele quase nunca é preenchido. As linhas extras reais são `WorkersQty` acima do solicitado — o selo saiu vazio na v1.0.83.
+**How to apply:** ao achar o campo, rode a contagem do dia (quantas tarefas têm valor) e mostre 2–3 tarefas de exemplo ao usuário antes de editar o card.

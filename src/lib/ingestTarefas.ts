@@ -119,7 +119,7 @@ export async function ingestTarefas(
       const bruto = textoOuNulo(valorDaColuna(row, nomesDoCampo("criada_em")));
       tarefaAtual.criada_em = bruto ? parseDateForIngest(bruto) : null;
     }
-    // Vagas extras (PlannedExtraQty): o mesmo valor em todas as linhas da tarefa; vazio/texto/negativo = 0
+    // Vagas extras (vagas atuais − solicitadas, calculado no card 517): o mesmo valor em todas as linhas da tarefa; vazio/texto/negativo = 0
     const extrasDaLinha = Math.trunc(Number(valorDaColuna(row, nomesDoCampo("vagas_extras"))));
     if (Number.isFinite(extrasDaLinha) && extrasDaLinha > (tarefaAtual.vagas_extras as number)) tarefaAtual.vagas_extras = extrasDaLinha;
 

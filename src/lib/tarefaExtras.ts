@@ -1,7 +1,7 @@
 /**
  * Informações da tarefa que vêm do Metabase (card consulta_fup): tipo de trabalho, remessa (CTE, container,
  * "INDICADO"...), oferta a chapa dirigido (tarefa em oferta = ainda sem chapa alocado: o chapa dirigido não aceitou)
- * e vagas extras (flag PlannedExtraQty do Meu Chapa).
+ * e vagas extras (vagas atuais − solicitadas, calculado no card 517 do Metabase).
  *
  * Sem imports de propósito (mesmo motivo de fasesConfirmacao.ts): db.ts usa isto ao abrir o banco.
  */
@@ -13,7 +13,7 @@ export type TarefaExtras = {
   chapa_em_oferta?: string | null;
   /** Quando a tarefa foi criada no Meu Chapa (ISO, fuso de Brasília). */
   criada_em?: string | null;
-  /** Vagas EXTRAS além das solicitadas (PlannedExtraQty). O total de vagas (quantidade_chapas) já as inclui. */
+  /** Vagas EXTRAS além das solicitadas (WorkersQty − PlannedRegularQty/OriginalWorkersQty). O total de vagas (quantidade_chapas) já as inclui. */
   vagas_extras?: number | null;
 };
 
