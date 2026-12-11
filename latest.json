@@ -1,11 +1,11 @@
 {
-  "version": "1.0.83",
-  "notes": "Selo \"+N extras\" nos Cards, Panorama, Timeline e BID: mostra quantas vagas da tarefa foram pedidas além das solicitadas (a flag de extras do Meu Chapa). Elas já estão no total de vagas; o selo só informa. No card de grupo, as extras somam.",
-  "pub_date": "2026-12-09T10:33:34Z",
+  "version": "1.0.84",
+  "notes": "Confirmar FUP na mão para quem confirmou só o PréFUP. O MCM confere se há versão nova ao abrir e pergunta se você quer atualizar. Mensagem nova do chapa vira só um pontinho vermelho ao lado do nome e no card (sem prévia), que apaga quando você abre a conversa. FUP automático de chapa novo só para tarefa de hoje.",
+  "pub_date": "2026-12-11T10:42:36Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFhSOHBEQjVHdElKZFFjT3UrVzFsaE1iUTZhUjdKekszRzUvaG5hclZTL1llQUZIeC85L1NEVndJMFQ4VHBkRkNubjRvdXB1T01BREFuemtRTERIL2drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODEyMzYxCWZpbGU6TUNNXzEuMC44M194NjQtc2V0dXAuZXhlCmtSRVhaWlUvaVIrQTVsdXVESmFyTitBMHp6YTBhK2RvcWNSMjhLNGVnOEFXYzR6R0lCRVhNVVV6Uk5VbGF4MUtiNng4SkI5L0w2RS81dVkrdU5laUNBPT0K",
-      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.83/MCM_1.0.83_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFlpR29sOTBuVVFScGFyWGx0OFlmb2ZLVkE2KzQrRzREUmtHUlVUNExLbFNqc09xMWViQ3FUeWJBU0ZnQVdEdWtUTTgzVmV4c04vUWxyRmZXeW02SmcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTg1NzEyCWZpbGU6TUNNXzEuMC44NF94NjQtc2V0dXAuZXhlCmVJblo1M2ZSZXBpa2hJeW5nU1VYR1dIYW1hV1l6bmIxTHZvQXVCaGNxeFZzelZyVlJiaEtMRmZJNXhvRVlOMTBkeU1SbUtkeUlkWEluUTRHNHFJOUR3PT0K",
+      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.84/MCM_1.0.84_x64-setup.exe"
     }
   }
 }
