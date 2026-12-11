@@ -2604,3 +2604,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Files changed:** `src/lib/{fupNovosChapas,umbler,WatcherContext,conversasVistas}.ts(x)`, `src/components/{ConversationPane,TaskCard}.tsx`, `src/pages/{Ajuda,Configuracoes}.tsx` + testes (`fupNovosChapas.test.ts`, `conversasVistas.test.ts`).
 **Verification:** 625 testes, typecheck 14 (igual à base). API da Umbler conferida só com leitura (script no scratchpad). O pontinho na tela não foi visto no app real (a bancada não tem Umbler).
 **Next:** sem push e sem release (seria v1.0.84 junto com dfe4864). Depois da release, conferir num card com chapa que respondeu: pontinho acende em até 40 s e apaga ao abrir a conversa.
+
+## 2026-12-11 — Release v1.0.84 (main)
+
+**Actor:** Jeremiah | **Agent:** sonnet
+**Commits:** dfe4864 (Confirmar FUP na mão + atualização ao abrir), d4dc239 (FUP automático só hoje + pontinho de mensagem nova), 511830d (bump), latest.json
+**Summary:** Publicada a **main v1.0.84** ("pode publicar a v1.0.84"). Build 5 min, assinado no próprio build (chave conferida contra a pubkey do tauri.conf). Verificado uma vez: latest.json no GitHub com 1.0.84 e assinatura igual ao .sig local (raw 200); instalador 302 → 200 com o mesmo tamanho do local (311.294.642 bytes); não é draft nem prerelease. Junto foram os commits de docs (Central enxugada, vagas extras do card 517).
+**Files changed:** `src-tauri/tauri.conf.json`, `src/pages/Ajuda.tsx`, `latest.json`
+**Next:** em uso real: (1) quem está na v1.0.83 atualiza uma vez por Integrações (o aviso ao abrir só existe a partir desta); (2) pontinho acende em até 40 s quando o chapa escreve e apaga ao abrir a conversa; (3) "Confirmar FUP" na linha "Aguardando FUP". Beta: commits locais (inclui o port 62e298d), sem push e sem release.

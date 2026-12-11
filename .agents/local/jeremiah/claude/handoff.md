@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-11 (mais recente):** **main v1.0.84 PUBLICADA, assinada e verificada** (substitui as notas "SEM release" abaixo): Confirmar FUP na mão, atualização ao abrir, pontinho de mensagem nova (sem prévia; busca de não lidas da Umbler corrigida) e FUP automático de chapa novo só para hoje. Main sincronizada com o GitHub. Validar em uso real. Beta: commits locais sem push (inclui port 62e298d).
+
+---
+
 **ATUALIZAÇÃO 2026-12-11 (mais recente):** em `main`, SEM push e SEM release (vai junto na v1.0.84): FUP automático de chapa novo **só para tarefa de hoje**; **prévia da mensagem do chapa removida** → só o pontinho vermelho (fixo) ao lado do nome e nos cards, que agora acende de verdade (a busca de não lidas da Umbler dava 400 com `LastMessageAt`; trocado por `LastMessage`) e apaga quando o analista abre a conversa no MCM (`conversasVistas.ts`). 625 testes, typecheck 14. Pontinho não visto no app real (bancada sem Umbler). Beta: port não feito.
 
 ---
