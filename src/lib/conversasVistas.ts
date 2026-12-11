@@ -5,6 +5,7 @@ import { last11Digits, type UmblerUnreadChat } from "./umbler";
  * discreto ao lado do nome do chapa e nos cards). A Umbler diz quem tem mensagem não lida (`totalUnread`),
  * mas abrir a conversa NO MCM não marca como lida lá. Então guardamos aqui, por computador, quando o analista
  * abriu cada conversa: o pontinho apaga ao abrir e volta a acender quando o chapa escreve de novo.
+ * Só conta mensagem DO CHAPA: se a última da conversa é nossa (bot, FUP, analista), não acende (11/12/2026).
  */
 
 const CHAVE = "mcm.conversasVistas";
@@ -48,6 +49,7 @@ export function conversasComMensagemNova(chats: UmblerUnreadChat[], vistas: Vist
   const chatIds = new Set<string>();
   for (const c of chats) {
     if (c.totalUnread <= 0) continue;
+    if (c.ultimaEhDoContato === false) continue; // a última é nossa (bot, FUP, analista): nada novo do chapa
     const tel = c.phoneNumber ? last11Digits(c.phoneNumber) : "";
     const vista = Math.max(tel ? vistas[`tel:${tel}`] ?? 0 : 0, c.chatId ? vistas[chaveChat(c.chatId)] ?? 0 : 0);
     if (vista > 0 && (c.ultimaDoContatoMs === null || vista >= c.ultimaDoContatoMs)) continue;

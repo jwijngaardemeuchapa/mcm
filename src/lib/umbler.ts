@@ -484,6 +484,12 @@ export type UmblerUnreadChat = {
   totalUnread: number;
   /** Quando o contato escreveu por último (ms) — pra apagar o pontinho de quem o analista já abriu no MCM. */
   ultimaDoContatoMs: number | null;
+  /**
+   * A última mensagem da conversa é do chapa (e não nossa)? A Umbler conta no `totalUnread` também o que o
+   * bot/FUP/analista mandou (conferido em 11/12/2026: 67 de 207 conversas "não lidas" tinham a nossa como
+   * última) — o pontinho só acende quando quem escreveu por último foi o chapa. `null` = a Umbler não disse.
+   */
+  ultimaEhDoContato: boolean | null;
 };
 
 const msDe = (v: unknown): number | null => {
@@ -503,6 +509,7 @@ export function parseUnreadChat(raw: Record<string, unknown>): UmblerUnreadChat 
     phoneNumber: typeof contact?.phoneNumber === "string" ? contact.phoneNumber : null,
     totalUnread: typeof raw.totalUnread === "number" ? raw.totalUnread : 0,
     ultimaDoContatoMs: ultima,
+    ultimaEhDoContato: typeof last?.source === "string" ? last.source === "Contact" : null,
   };
 }
 

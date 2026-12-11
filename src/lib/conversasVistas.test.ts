@@ -9,6 +9,7 @@ const chat = (tel: string | null, ultima: number | null, extra: Partial<UmblerUn
   phoneNumber: tel,
   totalUnread: 2,
   ultimaDoContatoMs: ultima,
+  ultimaEhDoContato: true,
   ...extra,
 });
 
@@ -45,6 +46,20 @@ describe("conversasComMensagemNova — o pontinho", () => {
     marcarConversaVista({ telefone: "(19) 99999-0001" }, T0 + MIN);
     expect([...conversasComMensagemNova([chat("5519999990001", T0), chat("5519888880002", T0)]).phones]).toEqual(["19888880002"]);
   });
+
+  it("mensagem nossa (bot, FUP, analista) por último não acende, mesmo com não lidas na Umbler", () => {
+    const r = conversasComMensagemNova([chat("5519999990001", T0, { totalUnread: 5, ultimaEhDoContato: false })], {});
+    expect(r.phones.size).toBe(0);
+    expect(r.chatIds.size).toBe(0);
+  });
+
+  it("o chapa responde depois da nossa: acende", () => {
+    expect([...conversasComMensagemNova([chat("5519999990001", T0, { ultimaEhDoContato: true })], {}).phones]).toEqual(["19999990001"]);
+  });
+
+  it("Umbler sem a origem da última mensagem: segue acendendo pelas não lidas", () => {
+    expect(conversasComMensagemNova([chat("5519999990001", T0, { ultimaEhDoContato: null })], {}).phones.size).toBe(1);
+  });
 });
 
 describe("marcarConversaVista", () => {
@@ -71,11 +86,18 @@ describe("marcarConversaVista", () => {
 describe("parseUnreadChat — hora da última mensagem do contato", () => {
   it("usa contact.lastActiveUTC", () => {
     const c = parseUnreadChat({ id: "c1", totalUnread: 3, contact: { phoneNumber: "+5519999990001", lastActiveUTC: "2026-12-11T10:15:00Z" }, lastMessage: { source: "Bot", eventAtUTC: "2026-12-11T10:15:04Z" } });
-    expect(c).toEqual({ chatId: "c1", phoneNumber: "+5519999990001", totalUnread: 3, ultimaDoContatoMs: Date.parse("2026-12-11T10:15:00Z") });
+    expect(c).toEqual({ chatId: "c1", phoneNumber: "+5519999990001", totalUnread: 3, ultimaDoContatoMs: Date.parse("2026-12-11T10:15:00Z"), ultimaEhDoContato: false });
   });
 
   it("sem lastActiveUTC: usa a última mensagem se ela for do contato", () => {
     const c = parseUnreadChat({ id: "c1", totalUnread: 1, contact: {}, lastMessage: { source: "Contact", eventAtUTC: "2026-12-11T09:00:00Z" } });
     expect(c.ultimaDoContatoMs).toBe(Date.parse("2026-12-11T09:00:00Z"));
+    expect(c.ultimaEhDoContato).toBe(true);
+  });
+
+  it("última mensagem nossa (Member/External) ou sem origem", () => {
+    expect(parseUnreadChat({ id: "c1", totalUnread: 1, lastMessage: { source: "Member" } }).ultimaEhDoContato).toBe(false);
+    expect(parseUnreadChat({ id: "c1", totalUnread: 1, lastMessage: { source: "External" } }).ultimaEhDoContato).toBe(false);
+    expect(parseUnreadChat({ id: "c1", totalUnread: 1 }).ultimaEhDoContato).toBe(null);
   });
 });
