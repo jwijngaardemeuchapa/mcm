@@ -2612,3 +2612,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Summary:** Publicada a **main v1.0.84** ("pode publicar a v1.0.84"). Build 5 min, assinado no próprio build (chave conferida contra a pubkey do tauri.conf). Verificado uma vez: latest.json no GitHub com 1.0.84 e assinatura igual ao .sig local (raw 200); instalador 302 → 200 com o mesmo tamanho do local (311.294.642 bytes); não é draft nem prerelease. Junto foram os commits de docs (Central enxugada, vagas extras do card 517).
 **Files changed:** `src-tauri/tauri.conf.json`, `src/pages/Ajuda.tsx`, `latest.json`
 **Next:** em uso real: (1) quem está na v1.0.83 atualiza uma vez por Integrações (o aviso ao abrir só existe a partir desta); (2) pontinho acende em até 40 s quando o chapa escreve e apaga ao abrir a conversa; (3) "Confirmar FUP" na linha "Aguardando FUP". Beta: commits locais (inclui o port 62e298d), sem push e sem release.
+
+## 2026-12-11 — Pontinho só com mensagem DO CHAPA (claude)
+**Pedido:** "a notificação precisa ser quando tem mensagem nova do chapa e não nossa".
+**Causa:** o `totalUnread` da Umbler conta também o que o bot, o FUP e o analista mandam. Na consulta só de leitura das 500 conversas mais recentes, 67 de 207 "não lidas" tinham a nossa como última (Bot 47, Member 18, External 2). Disparar um FUP já acendia o pontinho.
+**Correção:** `parseUnreadChat` passa a guardar `ultimaEhDoContato` (`lastMessage.source === "Contact"`), e `conversasComMensagemNova` não acende quando é `false`. Se a Umbler não informa a origem (`null`), segue como antes. Efeito extra: quando o analista responde, o pontinho apaga em todos os computadores, porque a última passa a ser nossa.
+**Commits:** main 576aead (local, sem push), beta c5ee19a (port limpo, local).
+**Testes:** main 629 ok (67 arquivos), beta 579 ok; typecheck 14 (baseline).
+**Next:** entra na próxima release (v1.0.85) quando o usuário aprovar.

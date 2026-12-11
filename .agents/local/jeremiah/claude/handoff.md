@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-11 (mais recente):** pontinho de mensagem nova agora só acende quando a ÚLTIMA mensagem é do chapa (a Umbler conta bot/FUP/analista no `totalUnread`). main 576aead e beta c5ee19a, ambos LOCAIS, sem push e sem release — vai na v1.0.85 quando o usuário aprovar. 629 testes, typecheck 14.
+
+---
+
 **ATUALIZAÇÃO 2026-12-11 (mais recente):** **main v1.0.84 PUBLICADA, assinada e verificada** (substitui as notas "SEM release" abaixo): Confirmar FUP na mão, atualização ao abrir, pontinho de mensagem nova (sem prévia; busca de não lidas da Umbler corrigida) e FUP automático de chapa novo só para hoje. Main sincronizada com o GitHub. Validar em uso real. Beta: commits locais sem push (inclui port 62e298d).
 
 ---

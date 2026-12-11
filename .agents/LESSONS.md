@@ -345,3 +345,7 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Regra de disparo automático diz o DIA (hoje em São Paulo), não só "ainda não começou".
 **Why:** o FUP de chapa novo pegava aceites de amanhã, que são do PréFUP/FUP normal.
 **How to apply:** use `dataSP(data_tarefa) === dataSP(agora)` e teste com relógio fixo (incluindo 22h com tarefa de madrugada).
+
+**Rule:** `totalUnread` da Umbler NÃO quer dizer "o contato escreveu": conta também mensagem do Bot, Member e External.
+**Why:** o pontinho de mensagem nova acendia quando o FUP/bot mandava algo (11/12/2026).
+**How to apply:** para "mensagem nova do contato", exija `lastMessage.source === "Contact"` além do `totalUnread > 0`.
