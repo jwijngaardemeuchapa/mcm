@@ -233,7 +233,7 @@ export function fmtElapsed(min: number): string {
 export function UnreadDot({ title = "Mensagem nova" }: { title?: string }) {
   return (
     <span
-      className="shrink-0 inline-block h-2 w-2 rounded-full bg-destructive animate-pulse"
+      className="shrink-0 inline-block h-2 w-2 rounded-full bg-destructive"
       title={title}
       aria-label={title}
     />

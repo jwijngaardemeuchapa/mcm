@@ -11,7 +11,8 @@ import { getActiveCarteiraNames } from "./carteira";
 import { companyMatches } from "./company";
 import { haDisparoParaAmanha, sincronizarMetabase30h } from "./metabaseSync";
 import { readSettings } from "./settings";
-import { fetchUmblerUnreadChats, last11Digits } from "./umbler";
+import { fetchUmblerUnreadChats, type UmblerUnreadChat } from "./umbler";
+import { conversasComMensagemNova, EVENTO_CONVERSA_VISTA } from "./conversasVistas";
 import type { TaskWithChapas } from "@/components/TaskCard";
 
 /* ─── context ── */
@@ -186,21 +187,31 @@ export function WatcherProvider({ children }: { children: React.ReactNode }) {
   // trivial dentro do limite de 100 req/5s da Umbler. Só roda se a integração
   // estiver configurada; best-effort (fetchUmblerUnreadChats já engole erro
   // de rede/API e devolve [] — não deve gerar toast nem quebrar o watcher).
+  // Sem a prévia da mensagem (11/12/2026): só o pontinho, que apaga quando o
+  // analista abre a conversa no MCM (conversasVistas.ts) e volta quando o
+  // contato escreve de novo.
   useEffect(() => {
-    const tick = async () => {
-      const { umblerSettings } = readSettings();
-      if (!umblerSettings.bearerToken || !umblerSettings.organizationId) return;
-      const chats = await fetchUmblerUnreadChats({ settings: umblerSettings });
+    let ultimos: UmblerUnreadChat[] = [];
+    const aplicar = () => {
+      const { phones, chatIds } = conversasComMensagemNova(ultimos);
       // Só troca o Set se o conteúdo mudou (a cada 40 s, quase sempre é igual):
       // Set novo = re-render de todo mundo que consome as não lidas.
-      const phones = new Set(chats.map((c) => last11Digits(c.phoneNumber)).filter((d) => d.length > 0));
-      const chatIds = new Set(chats.map((c) => c.chatId).filter((id): id is string => !!id));
       setUnreadPhones((atual) => (mesmoConjunto(atual, phones) ? atual : phones));
       setUnreadChatIds((atual) => (mesmoConjunto(atual, chatIds) ? atual : chatIds));
     };
+    const tick = async () => {
+      const { umblerSettings } = readSettings();
+      if (!umblerSettings.bearerToken || !umblerSettings.organizationId) return;
+      ultimos = await fetchUmblerUnreadChats({ settings: umblerSettings });
+      aplicar();
+    };
     tick();
     const t = setInterval(tick, 40_000);
-    return () => clearInterval(t);
+    window.addEventListener(EVENTO_CONVERSA_VISTA, aplicar);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener(EVENTO_CONVERSA_VISTA, aplicar);
+    };
   }, []);
 
   const handleRefresh = useCallback(() => {

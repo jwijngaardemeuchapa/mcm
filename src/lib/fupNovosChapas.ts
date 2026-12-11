@@ -5,13 +5,15 @@ import { readSettings } from "./settings";
 import { dispatchQueue, type ChapaSnap, type TaskSnap } from "./dispatchQueue";
 import { logActivity } from "./activityLog";
 import { carregarEmpresasVisiveis } from "./empresasVisiveis";
+import { dataSP } from "./datetime";
 import type { ChapaNovaSync } from "./ingestTarefas";
 
 /**
  * FUP automático pra chapa NOVO numa tarefa depois de um sync (o sync avisa pelo evento "chapas:novos";
  * quem é "novo" está em chapasNovos.ts). Cada chapa recebe um FUP individual — o mesmo da tela (PréFUP ou FUP,
  * conforme a janela) —, com os mesmos 60 s de contagem, cancelável no painel de disparos. Vários chapas saem
- * espaçados. Só pra empresas visíveis no dashboard (ver empresasVisiveis.ts — o sync traz as tarefas de todo
+ * espaçados. Só tarefa de HOJE (dia de São Paulo): aceite de amanhã fica com o PréFUP/FUP normal (pedido do
+ * usuário, 11/12/2026). Só pra empresas visíveis no dashboard (ver empresasVisiveis.ts — o sync traz as tarefas de todo
  * mundo). Desligado por padrão (`fupAutoNovosChapas`).
  */
 
@@ -29,7 +31,7 @@ const digitos = (tel: string | null | undefined) => (tel ?? "").replace(/\D/g, "
 
 /**
  * Dos chapas novos, quem de fato recebe o FUP: ainda pendente, com telefone, sem nenhum FUP registrado, em
- * tarefa ativa que ainda não começou. Não repete o telefone de quem já foi contatado nessa tarefa (nome corrigido
+ * tarefa ativa de HOJE que ainda não começou. Não repete o telefone de quem já foi contatado nessa tarefa (nome corrigido
  * no Metabase vira "chapa novo" com o mesmo telefone) nem dois novos com o mesmo telefone.
  */
 export async function escolherAlvos(db: Banco, novos: ChapaNovaSync[], agora: number = Date.now()): Promise<AlvoFup[]> {
@@ -51,8 +53,12 @@ export async function escolherAlvos(db: Banco, novos: ChapaNovaSync[], agora: nu
   }
   linhas.sort((a, b) => (ordem.get(a.id) ?? 0) - (ordem.get(b.id) ?? 0));
 
+  const hoje = dataSP(new Date(agora));
   const elegiveis = linhas.filter(
-    (l) => new Date(l.data_tarefa).getTime() > agora && !TAREFA_FORA_DE_JOGO.test(String(l.status_tarefa ?? "")),
+    (l) =>
+      new Date(l.data_tarefa).getTime() > agora &&
+      dataSP(l.data_tarefa) === hoje &&
+      !TAREFA_FORA_DE_JOGO.test(String(l.status_tarefa ?? "")),
   );
   if (elegiveis.length === 0) return [];
 
@@ -82,9 +88,11 @@ export async function escolherAlvos(db: Banco, novos: ChapaNovaSync[], agora: nu
   return alvos;
 }
 
-/** Conferido quando acaba a contagem: o chapa continua pendente, sem FUP, e a tarefa ainda não começou. */
+/** Conferido quando acaba a contagem: o chapa continua pendente, sem FUP, e a tarefa (de hoje) ainda não começou. */
 async function aindaVale(alvo: AlvoFup): Promise<boolean> {
-  if (new Date(alvo.task.data_tarefa).getTime() <= Date.now()) return false;
+  const agora = Date.now();
+  if (new Date(alvo.task.data_tarefa).getTime() <= agora) return false;
+  if (dataSP(alvo.task.data_tarefa) !== dataSP(new Date(agora))) return false;
   const db = await getDb();
   const r = await db.select<{ n: number }[]>(
     `SELECT COUNT(*) AS n FROM chapas c

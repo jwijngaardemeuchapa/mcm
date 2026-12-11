@@ -482,14 +482,27 @@ export type UmblerUnreadChat = {
   chatId: string | null;
   phoneNumber: string | null;
   totalUnread: number;
+  /** Quando o contato escreveu por último (ms) — pra apagar o pontinho de quem o analista já abriu no MCM. */
+  ultimaDoContatoMs: number | null;
 };
 
-function parseUnreadChat(raw: Record<string, unknown>): UmblerUnreadChat {
+const msDe = (v: unknown): number | null => {
+  if (typeof v !== "string") return null;
+  const n = Date.parse(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+export function parseUnreadChat(raw: Record<string, unknown>): UmblerUnreadChat {
   const contact = raw.contact as Record<string, unknown> | undefined;
+  const last = raw.lastMessage as Record<string, unknown> | undefined;
+  // `contact.lastActiveUTC` = hora da última mensagem DO contato (conferido em 11/12/2026: bate com a
+  // lastMessage quando ela é do contato; quando o bot responde depois, fica alguns segundos antes).
+  const ultima = msDe(contact?.lastActiveUTC) ?? (last?.source === "Contact" ? msDe(last?.eventAtUTC) : null) ?? msDe(raw.eventAtUTC);
   return {
     chatId: typeof raw.id === "string" ? raw.id : null,
     phoneNumber: typeof contact?.phoneNumber === "string" ? contact.phoneNumber : null,
     totalUnread: typeof raw.totalUnread === "number" ? raw.totalUnread : 0,
+    ultimaDoContatoMs: ultima,
   };
 }
 
@@ -513,7 +526,9 @@ export async function fetchUmblerUnreadChats({
         organizationId: settings.organizationId,
         ChatState: "Open",
         Order: "Desc",
-        ChatOrderBy: "LastMessageAt",
+        // "LastMessage" — a Umbler recusa "LastMessageAt" com 400 (conferido em 11/12/2026), e com
+        // isso o pontinho de mensagem nova nunca acendia (a falha aqui é silenciosa).
+        ChatOrderBy: "LastMessage",
         Take: String(pageSize),
         Skip: String(page * pageSize),
       });

@@ -196,7 +196,7 @@ const SECTIONS: Section[] = [
         features: [
           "Após cada atualização, o sistema compara o estado anterior e destaca o que mudou",
           "Chapas novos: exibidos com badge 'NOVO' verde por 20 minutos",
-          "FUP automático para chapa novo (Configurações, desligado por padrão): quando a sincronização traz um nome que nunca tinha aparecido numa tarefa que já existia, o FUP (ou PréFUP, conforme a janela) sai sozinho para ele, com 1 minuto para cancelar no painel de disparos; vários nomes saem espaçados",
+          "FUP automático para chapa novo (Configurações, desligado por padrão): quando a sincronização traz um nome que nunca tinha aparecido numa tarefa que já existia, o FUP sai sozinho para ele (só tarefa de hoje; aceite de amanhã não dispara), com 1 minuto para cancelar no painel de disparos; vários nomes saem espaçados",
           "Quem já esteve na tarefa, saiu e voltou NÃO recebe de novo — o sistema guarda quem já apareceu em cada tarefa. Só vale para empresas visíveis no dashboard, tarefa que ainda não começou e chapa ainda pendente; planilha importada na mão não dispara, e mais de 40 nomes novos de uma vez não disparam (use o FUP em massa)",
           "Chapas removidos externamente: abre workflow de ocorrência com 7 tipos e mensagem formatada pronta para copiar",
           "Detecção automática de validação coletiva do cliente: 3+ chapas removidos após início geram alerta específico",
@@ -775,8 +775,8 @@ export default function Ajuda() {
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-3">
             <Sparkles className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span className="text-xs text-success font-medium leading-relaxed">
-              <strong>v1.0.84 — Confirmar o FUP na mão e atualização ao abrir:</strong>{" "}
-              quem confirmou só o PréFUP agora tem o botão <strong>"Confirmar FUP"</strong> na linha do chapa (e no painel da tarefa), em vez de ficar sem ação. E o MCM <strong>confere se há versão nova ao abrir</strong> e pergunta se você quer atualizar agora ou depois (não interrompe disparos em andamento).
+              <strong>v1.0.84 — Confirmar o FUP na mão, atualização ao abrir e pontinho de mensagem nova:</strong>{" "}
+              quem confirmou só o PréFUP agora tem o botão <strong>"Confirmar FUP"</strong> na linha do chapa (e no painel da tarefa), em vez de ficar sem ação. O MCM <strong>confere se há versão nova ao abrir</strong> e pergunta se você quer atualizar agora ou depois (não interrompe disparos em andamento). Mensagem nova do chapa no WhatsApp vira só um <strong>pontinho vermelho</strong> ao lado do nome e no card (sem prévia do texto); ele apaga quando você abre a conversa. E o <strong>FUP automático de chapa novo</strong> só dispara para tarefa de hoje.
             </span>
           </div>
         )}

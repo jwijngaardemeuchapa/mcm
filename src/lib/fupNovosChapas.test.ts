@@ -27,6 +27,8 @@ vi.mock("./carteira", () => ({ getCarteiraDoAnalista: h.carteira }));
 import { escolherAlvos, INTERVALO_ENTRE_CHAPAS_MS, LIMITE_NOVOS_POR_SYNC, reagirAChapasNovos } from "./fupNovosChapas";
 
 const HORA = 3_600_000;
+// Relógio fixo às 9h de São Paulo: "daqui a 5 h" continua sendo hoje (a regra só dispara pra tarefa de hoje).
+const AGORA_FIXO = new Date("2026-12-11T09:00:00-03:00");
 const daqui = (horas: number) => new Date(Date.now() + horas * HORA).toISOString();
 
 function banco() {
@@ -57,6 +59,7 @@ beforeEach(() => {
   h.logActivity.mockClear();
   h.carteira.mockReset().mockResolvedValue([]); // carteira vazia = sem restrição
   localStorage.clear();
+  vi.useFakeTimers({ now: AGORA_FIXO });
 });
 afterEach(() => vi.useRealTimers());
 
@@ -114,6 +117,25 @@ describe("escolherAlvos — quem recebe o FUP automático", () => {
     fup("a", 1);
     chapa("b", 2, "B", "(19) 99999-0001");
     expect(ids(await escolherAlvos(dbAdaptado(), novos(["b", 2])))).toEqual(["b"]);
+  });
+
+  it("só tarefa de HOJE: aceite de amanhã não recebe o FUP automático", async () => {
+    tarefa(1, daqui(5)); // hoje às 14h
+    tarefa(2, "2026-12-12T07:00:00-03:00"); // amanhã cedo
+    tarefa(3, "2026-12-12T15:00:00-03:00"); // amanhã à tarde
+    chapa("hoje", 1, "Hoje", "(19) 90000-0001");
+    chapa("amanha1", 2, "Amanhã 1", "(19) 90000-0002");
+    chapa("amanha2", 3, "Amanhã 2", "(19) 90000-0003");
+    expect(ids(await escolherAlvos(dbAdaptado(), novos(["amanha1", 2], ["hoje", 1], ["amanha2", 3])))).toEqual(["hoje"]);
+  });
+
+  it("à noite: tarefa da madrugada seguinte é de amanhã (fica de fora); a das 23h30 de hoje entra", async () => {
+    vi.setSystemTime(new Date("2026-12-11T22:00:00-03:00"));
+    tarefa(1, "2026-12-11T23:30:00-03:00");
+    tarefa(2, "2026-12-12T01:00:00-03:00");
+    chapa("noite", 1, "Noite", "(19) 90000-0001");
+    chapa("madrugada", 2, "Madrugada", "(19) 90000-0002");
+    expect(ids(await escolherAlvos(dbAdaptado(), novos(["noite", 1], ["madrugada", 2])))).toEqual(["noite"]);
   });
 
   it("mantém a ordem do sync e leva a tarefa junto (inclusive cidade pra janela do PréFUP)", async () => {
@@ -318,7 +340,7 @@ describe("reagirAChapasNovos", () => {
       await reagirAChapasNovos(novos(["a", 1]), { db: dbAdaptado() });
       const aindaVale = h.startChapaJob.mock.calls[0][4].aindaVale as () => Promise<boolean>;
       expect(await aindaVale()).toBe(true);
-      vi.useFakeTimers({ now: Date.now() + HORA });
+      vi.setSystemTime(Date.now() + HORA);
       expect(await aindaVale()).toBe(false);
     });
 

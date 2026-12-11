@@ -3,10 +3,10 @@ import { ExternalLink, Loader2, RefreshCw, Send, Bot, Paperclip, X, FileText, Ch
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
 import { fetchUmblerRecentMessages, sendUmblerFreeText, sendUmblerGroupMessage, humanizarErroUmbler, umblerChatLink, resolveContactName, type UmblerMessage } from "@/lib/umbler";
 import { readSettings, writeSettings, type UmblerSettings } from "@/lib/settings";
 import { fmtDateTime } from "@/lib/datetime";
+import { marcarConversaVista } from "@/lib/conversasVistas";
 
 const ATTACHMENT_ACCEPT = "image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx";
 const MAX_ATTACHMENT_BYTES = 16 * 1024 * 1024; // limite prático do WhatsApp pra mídia/documento
@@ -75,10 +75,6 @@ export const ConversationPane = forwardRef<ConversationPaneHandle, ConversationP
     // Blob URLs criadas só pro eco otimista (ver handleSend) — revogadas
     // assim que o próximo load() troca a lista inteira por dados reais.
     const optimisticUrlsRef = useRef<string[]>([]);
-    // Ids de mensagem do contato já vistos — pra notificar só o que É novo
-    // no auto-refresh, não repetir toast do que já apareceu antes.
-    const seenContactMsgIdsRef = useRef<Set<string>>(new Set());
-    const hasLoadedOnceRef = useRef(false);
 
     function scrollToBottom(smooth = false) {
       const el = scrollRef.current;
@@ -95,18 +91,10 @@ export const ConversationPane = forwardRef<ConversationPaneHandle, ConversationP
           for (const url of optimisticUrlsRef.current) URL.revokeObjectURL(url);
           optimisticUrlsRef.current = [];
 
-          // Notifica só mensagem NOVA do contato, e só depois do primeiro
-          // load (senão notificaria a conversa inteira ao abrir).
-          const novasDoContato = msgs.filter(
-            (m) => m.source === "Contact" && !seenContactMsgIdsRef.current.has(m.id),
-          );
-          for (const m of msgs) if (m.source === "Contact") seenContactMsgIdsRef.current.add(m.id);
-          if (hasLoadedOnceRef.current && novasDoContato.length > 0) {
-            toast.info(`Nova mensagem de ${personName}`, {
-              description: novasDoContato[novasDoContato.length - 1]?.content?.slice(0, 80) || undefined,
-            });
-          }
-          hasLoadedOnceRef.current = true;
+          // Sem prévia da mensagem (pedido do usuário, 11/12/2026): o aviso é
+          // só o pontinho ao lado do nome e nos cards. Com a conversa aberta,
+          // o analista está vendo: o pontinho dela apaga.
+          marcarConversaVista({ telefone: personTelefone, chatId });
 
           setMessages(msgs);
           // Chat sempre fica com o scroll no fim (mensagem mais recente) —
@@ -150,15 +138,13 @@ export const ConversationPane = forwardRef<ConversationPaneHandle, ConversationP
       setReply("");
       setSendError(null);
       clearAttachment();
-      seenContactMsgIdsRef.current = new Set();
-      hasLoadedOnceRef.current = false;
       if (chatId) load();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [chatId]);
 
     // Auto-refresh — antes só atualizava clicando no botão. Silencioso (sem
-    // spinner/erro visível) pra não incomodar; se vier mensagem nova do
-    // contato, load() já dispara o toast de notificação.
+    // spinner/erro visível) pra não incomodar; mensagem nova do contato
+    // aparece na própria conversa (sem prévia em toast).
     useEffect(() => {
       if (!chatId) return;
       const t = setInterval(() => load({ silent: true }), 20_000);

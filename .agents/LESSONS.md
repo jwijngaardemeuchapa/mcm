@@ -335,3 +335,13 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Gatilho de histórico em tabela que recebe sync periódico precisa ignorar UPDATE sem mudança real, e o sync não deve regravar linha idêntica.
 **Why:** upsert a cada 5 min tocando ~10 mil linhas só para trocar `synced_at` gerou 124 GB de histórico em 5 semanas e deixou a Central lenta/cara.
 **How to apply:** compare `to_jsonb(OLD)` e `to_jsonb(NEW)` sem as colunas de controle (`synced_at`, `raw`); tabelas que são cópia de outro sistema não precisam de histórico; limpezas grandes rodam em job pg_cron (a query pelo Lovable cai em 504) numa transação só.
+
+## 2026-12-11 [umbler, falha silenciosa]
+**Rule:** Polling "melhor esforço" que engole erro precisa de um teste de vida contra a API real quando o recurso "não aparece".
+**Why:** o pontinho de mensagem nova (MCM-159) ficou meses apagado: a Umbler passou a recusar `ChatOrderBy=LastMessageAt` (400) e o `if (!res.ok) break` devolvia lista vazia sem aviso.
+**How to apply:** quando o usuário diz que um sinal automático nunca aparece, reproduza a chamada exata com o token real (só leitura) antes de mexer na tela.
+
+## 2026-12-11 [fup automático, datas]
+**Rule:** Regra de disparo automático diz o DIA (hoje em São Paulo), não só "ainda não começou".
+**Why:** o FUP de chapa novo pegava aceites de amanhã, que são do PréFUP/FUP normal.
+**How to apply:** use `dataSP(data_tarefa) === dataSP(agora)` e teste com relógio fixo (incluindo 22h com tarefa de madrugada).

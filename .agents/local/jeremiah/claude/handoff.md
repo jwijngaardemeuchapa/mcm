@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-11 (mais recente):** em `main`, SEM push e SEM release (vai junto na v1.0.84): FUP automático de chapa novo **só para tarefa de hoje**; **prévia da mensagem do chapa removida** → só o pontinho vermelho (fixo) ao lado do nome e nos cards, que agora acende de verdade (a busca de não lidas da Umbler dava 400 com `LastMessageAt`; trocado por `LastMessage`) e apaga quando o analista abre a conversa no MCM (`conversasVistas.ts`). 625 testes, typecheck 14. Pontinho não visto no app real (bancada sem Umbler). Beta: port não feito.
+
+---
+
 **ATUALIZAÇÃO 2026-12-10 (mais recente):** **Central (Lovable) enxugada: 125 GB → 1,2 GB** (autorizado). Histórico só registra mudança real; regravações do sync apagadas (mantidas ações de pessoas e mudanças de status/confirmação); migration Lovable 0001 com `skip_identical_update` em 10 tabelas e sem histórico nas tabelas-cópia. Sync conferido OK às 17:20 UTC. Erro 3C Plus 520 é anterior e externo. MCM: main com 2 commits locais (dfe4864, f05879b) + este de docs, SEM push e SEM release; beta com 32 commits locais sem push. Próximo (aguarda aprovação): indicador da Central, ações ao vivo, port da beta para a main.
 
 ---
