@@ -1,11 +1,11 @@
 {
-  "version": "1.0.84",
-  "notes": "Confirmar FUP na mão para quem confirmou só o PréFUP. O MCM confere se há versão nova ao abrir e pergunta se você quer atualizar. Mensagem nova do chapa vira só um pontinho vermelho ao lado do nome e no card (sem prévia), que apaga quando você abre a conversa. FUP automático de chapa novo só para tarefa de hoje.",
-  "pub_date": "2026-12-11T10:42:36Z",
+  "version": "1.0.85",
+  "notes": "Pontinho de mensagem nova só acende quando o chapa escreve: mensagem nossa (bot, FUP ou analista) não acende mais, e quando alguém responde o chapa o pontinho apaga. Inclui a v1.0.84: botão \"Confirmar FUP\", aviso de atualização ao abrir, pontinho no lugar da prévia da mensagem e FUP automático de chapa novo só para tarefas de hoje.",
+  "pub_date": "2026-12-11T14:21:40Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFlpR29sOTBuVVFScGFyWGx0OFlmb2ZLVkE2KzQrRzREUmtHUlVUNExLbFNqc09xMWViQ3FUeWJBU0ZnQVdEdWtUTTgzVmV4c04vUWxyRmZXeW02SmcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTg1NzEyCWZpbGU6TUNNXzEuMC44NF94NjQtc2V0dXAuZXhlCmVJblo1M2ZSZXBpa2hJeW5nU1VYR1dIYW1hV1l6bmIxTHZvQXVCaGNxeFZzelZyVlJiaEtMRmZJNXhvRVlOMTBkeU1SbUtkeUlkWEluUTRHNHFJOUR3PT0K",
-      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.84/MCM_1.0.84_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFkyeFFxZHNDa3NETTlSRTFkbVBycTdJUnVEWnEybHlXTDNRQkZEQkFhQXBaY3haOUlPV0NpWWJuSllCZmxZdENsMG9lamR6QlE3bmp1a051SGFrendzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTk4ODU5CWZpbGU6TUNNXzEuMC44NV94NjQtc2V0dXAuZXhlCmlnTWtOOElqNUZDWC9vakptL2F6UzVMQlhxYnFIQ0g4NlBhYlM2Y25QeTBrT0JTTHpsbUdQQUJzc1o5RzlLSWpacHlSaWJONHR4VGlDSG9iaE1GRUJnPT0K",
+      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.85/MCM_1.0.85_x64-setup.exe"
     }
   }
 }
