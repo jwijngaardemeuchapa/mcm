@@ -2620,3 +2620,9 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Commits:** main 576aead (local, sem push), beta c5ee19a (port limpo, local).
 **Testes:** main 629 ok (67 arquivos), beta 579 ok; typecheck 14 (baseline).
 **Next:** entra na próxima release (v1.0.85) quando o usuário aprovar.
+
+## 2026-12-11 — Release main v1.0.85 (claude)
+**Pedido:** "pode publicar a v1.0.85".
+**Commits:** 576aead (pontinho só com mensagem do chapa), ea4f28f (bump; Ajuda mantém a nota da v1.0.84 abaixo da nova), latest.json.
+**Summary:** build 8 min e meio, assinado no próprio build (chave conferida contra a pubkey). Verificado uma vez: latest.json no GitHub com 1.0.85 e assinatura igual ao .sig local (raw 200 e API); instalador 302 → 200 com o mesmo tamanho do local (311.297.052 bytes); não é draft nem prerelease.
+**Next:** em uso real, o pontinho não deve acender depois de FUP/bot/resposta do analista; deve acender quando o chapa escreve. Beta: commits locais (inclui c5ee19a), sem push e sem release.

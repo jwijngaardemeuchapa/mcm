@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-11 (mais recente):** **main v1.0.85 PUBLICADA e verificada** (pontinho só acende quando a última mensagem é do chapa; substitui a nota "sem push e sem release" abaixo). Main sincronizada com o GitHub. Beta: commits locais sem push (inclui c5ee19a).
+
+---
+
 **ATUALIZAÇÃO 2026-12-11 (mais recente):** pontinho de mensagem nova agora só acende quando a ÚLTIMA mensagem é do chapa (a Umbler conta bot/FUP/analista no `totalUnread`). main 576aead e beta c5ee19a, ambos LOCAIS, sem push e sem release — vai na v1.0.85 quando o usuário aprovar. 629 testes, typecheck 14.
 
 ---
