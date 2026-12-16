@@ -18,6 +18,15 @@ import {
   type EmpresaDaCarteira,
 } from "./carteiraSync";
 import { fmtSP, todayDateISO_SP, tomorrowDateISO_SP } from "./datetime";
+import { aplicarBloqueios, EVENTO_BLOQUEIOS_ATUALIZADOS } from "./bloqueiosDoDia";
+
+// O cadastro completo apaga e reinsere as linhas; os bloqueios do dia gravam por rowid. Um de cada vez.
+let filaDoCadastro: Promise<unknown> = Promise.resolve();
+function comCadastroReservado<T>(fn: () => Promise<T>): Promise<T> {
+  const vez = filaDoCadastro.then(fn, fn);
+  filaDoCadastro = vez.catch(() => undefined);
+  return vez;
+}
 
 export async function sincronizarMetabase(silent = false): Promise<boolean> {
   const s = readSettings();
@@ -598,7 +607,11 @@ export function devesSincronizarLeadsRegiao(): boolean {
   return lastDate < lastMonday;
 }
 
-export async function sincronizarRegistro(silent = false): Promise<boolean> {
+export function sincronizarRegistro(silent = false): Promise<boolean> {
+  return comCadastroReservado(() => rodarSyncDoRegistro(silent));
+}
+
+async function rodarSyncDoRegistro(silent: boolean): Promise<boolean> {
   const s = readSettings();
   const cardId = s.metabaseRegistroCardId;
   if (!cardId) {
@@ -750,31 +763,31 @@ export async function sincronizarRegistro(silent = false): Promise<boolean> {
 }
 
 /**
- * Alterações de bloqueio DO DIA no cadastro geral (pedido do usuário) —
- * complementa sincronizarRegistro (DROP+recreate da base inteira, só 2x/
- * semana). Sem essa sync, alguém bloqueado hoje continua aparecendo como
- * "Disponível" no BID por até ~3-4 dias, até o próximo sync completo.
+ * Bloqueios e desbloqueios recentes no cadastro geral — complementa sincronizarRegistro (a base inteira, só 2x/
+ * semana). Sem esta sync, alguém bloqueado hoje continua aparecendo como "Disponível" no BID. Roda na primeira
+ * abertura do dia (AppStartup) e de hora em hora com o app aberto (useBloqueiosAutoSync).
  *
- * Requer uma Question SEPARADA no Metabase (metabaseBloqueiosHojeCardId),
- * filtrada na ORIGEM pra só trazer quem teve o bloqueio alterado hoje — não
- * dá pra fazer isso "ao vivo" a partir do app: o único jeito de consultar o
- * Metabase daqui é `metabase_query_card(cardId)`, que executa uma Question
- * já salva e configurada lá, sem parâmetro de data nem SQL ad-hoc. A Question
- * em si (o filtro "só hoje") precisa existir no Metabase antes de ter um
- * card ID pra configurar aqui.
- *
- * Diferente de sincronizarRegistro: NÃO apaga nada. Faz UPDATE nos registros
- * já existentes em chapa_registry, casando por CPF **ou** telefone (qualquer
- * um bate) — telefone é o campo mais usado pra cruzar candidato no resto do
- * MCM (leo_cache, ocupação, dedup etc.), então serve de rede de segurança
- * quando o CPF vier em formato diferente ou ausente. Telefone comparado em
- * 3 variantes (dígitos crus, com/sem DDI 55) porque a formatação não é
- * garantida igual entre a origem do Metabase e o que já está salvo. Se nem
- * CPF nem telefone baterem (chapa muito recente, ainda não passou pelo sync
- * completo), a linha é ignorada aqui — chapas_novos/sincronizarChapas15d já
- * cobre "gente nova".
+ * Vem de uma Question separada no Metabase (metabaseBloqueiosHojeCardId) que já traz só as mudanças recentes,
+ * uma linha por pessoa, da mais recente para a mais antiga. Não apaga nada: ver bloqueiosDoDia.ts.
  */
+let bloqueiosEmAndamento: Promise<boolean> | null = null;
+
 export async function sincronizarBloqueiosHoje(silent = false): Promise<boolean> {
+  // uma de cada vez: a automática aproveita a que já está rodando; o botão espera e roda de novo
+  while (bloqueiosEmAndamento) {
+    if (silent) return bloqueiosEmAndamento;
+    await bloqueiosEmAndamento;
+  }
+  const rodada = rodarBloqueiosHoje(silent);
+  bloqueiosEmAndamento = rodada;
+  try {
+    return await rodada;
+  } finally {
+    bloqueiosEmAndamento = null;
+  }
+}
+
+async function rodarBloqueiosHoje(silent: boolean): Promise<boolean> {
   const s = readSettings();
   const cardId = s.metabaseBloqueiosHojeCardId;
   if (!cardId) {
@@ -790,39 +803,23 @@ export async function sincronizarBloqueiosHoje(silent = false): Promise<boolean>
     const rows = await invoke<Record<string, unknown>[]>("metabase_query_card", { cardId });
     const db = await getDb();
     const now = new Date().toISOString();
-
-    let updated = 0;
-    for (const row of rows) {
-      const k = Object.keys(row);
-      const g = (pat: RegExp) => k.find((c) => pat.test(c));
-      const str = (key: string | undefined) => key ? String(row[key] ?? "").trim() || null : null;
-      const dig = (key: string | undefined) => key ? String(row[key] ?? "").replace(/\D/g, "") || null : null;
-      const cpf = dig(g(/^cpf$/i));
-      const telBruto = dig(g(/telefone|celular|fone|phone/i));
-      if (!cpf && !telBruto) continue;
-      // 3 variantes do mesmo telefone, pra bater com qualquer formatação
-      // já salva (com DDI, sem DDI, ou exatamente como veio da origem).
-      const telSemDDI = telBruto && telBruto.startsWith("55") && telBruto.length >= 12 ? telBruto.slice(2) : telBruto;
-      const telComDDI = telBruto && !telBruto.startsWith("55") ? `55${telBruto}` : telBruto;
-      const bloqueio = str(g(/bloqueio/i));
-      const motivo = str(g(/motivo/i));
-      const situacao = str(g(/situa/i));
-      const res = await db.execute(
-        `UPDATE chapa_registry SET bloqueio = ?, motivo_bloqueio = ?, situacao = COALESCE(?, situacao), importado_em = ?
-         WHERE (fonte IS NULL OR fonte = 'metabase')
-           AND (cpf = ? OR telefone = ? OR telefone = ? OR telefone = ?)`,
-        [bloqueio, motivo, situacao, now, cpf, telBruto, telSemDDI, telComDDI],
-      );
-      if (res.rowsAffected) updated++;
-    }
+    const updated = await comCadastroReservado(() => aplicarBloqueios(db, rows, now));
 
     localStorage.setItem("bloqueios_hoje_last_sync", now);
+    if (updated > 0) window.dispatchEvent(new CustomEvent(EVENTO_BLOQUEIOS_ATUALIZADOS));
     if (!silent) toast.success(`Bloqueios do dia sincronizados — ${updated} atualizados`);
     return true;
   } catch {
     if (!silent) toast.error("Erro ao sincronizar bloqueios do dia");
     return false;
   }
+}
+
+/** A sync de hora em hora roda quando a última que deu certo tem 1 h ou mais. */
+export function passouUmaHoraDosBloqueios(agora: number = Date.now()): boolean {
+  const last = Date.parse(localStorage.getItem("bloqueios_hoje_last_sync") ?? "");
+  if (!Number.isFinite(last)) return true;
+  return agora - last >= 3_600_000 || last > agora;
 }
 
 export function devesSincronizarBloqueiosHoje(): boolean {

@@ -1412,7 +1412,7 @@ export default function Integracoes() {
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">
               ID da pergunta — Bloqueios do Dia
-              <span className="ml-1 text-muted-foreground/60">(sync diário — Question SEPARADA, filtrada só por bloqueio/desbloqueio de HOJE; pega mudança na mesma hora, sem esperar o sync completo do Cadastro Geral acima, que só roda 2x/semana)</span>
+              <span className="ml-1 text-muted-foreground/60">(roda ao abrir o MCM e de hora em hora com ele aberto — Question SEPARADA, só com bloqueio/desbloqueio recente, sem esperar o sync completo do Cadastro Geral acima, que roda 2x/semana)</span>
             </label>
             <div className="flex gap-2 items-center">
               <Input

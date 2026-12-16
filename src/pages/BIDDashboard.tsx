@@ -4,6 +4,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import Papa from "papaparse";
+import { EVENTO_BLOQUEIOS_ATUALIZADOS } from "@/lib/bloqueiosDoDia";
 import { getDb, uuid, errMsg } from "@/lib/db";
 import { readSettings, writeSettings } from "@/lib/settings";
 import { invoke } from "@tauri-apps/api/core";
@@ -669,6 +670,17 @@ function BidTaskCard({
     window.addEventListener("bid:extras-imported", onExtrasImported);
     return () => window.removeEventListener("bid:extras-imported", onExtrasImported);
   }, [task.id_tarefa]);
+
+  // Bloqueios do dia chegaram em segundo plano: o card aberto relê o cadastro, e quem foi bloqueado
+  // sai de Disponíveis (a seleção é por chave, então sai do disparo também).
+  useEffect(() => {
+    const onBloqueios = () => {
+      setCandReloadKey((k) => k + 1);
+      setBlockedLoaded(false);
+    };
+    window.addEventListener(EVENTO_BLOQUEIOS_ATUALIZADOS, onBloqueios);
+    return () => window.removeEventListener(EVENTO_BLOQUEIOS_ATUALIZADOS, onBloqueios);
+  }, []);
 
   useEffect(() => {
     if (forceExpand) {
