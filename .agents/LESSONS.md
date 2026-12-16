@@ -349,3 +349,11 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** `totalUnread` da Umbler NÃO quer dizer "o contato escreveu": conta também mensagem do Bot, Member e External.
 **Why:** o pontinho de mensagem nova acendia quando o FUP/bot mandava algo (11/12/2026).
 **How to apply:** para "mensagem nova do contato", exija `lastMessage.source === "Contact"` além do `totalUnread > 0`.
+
+**Rule:** Sync que aplica uma pergunta do Metabase numa tabela local não faz um UPDATE por linha: lê a tabela uma vez, casa em memória e grava em lotes só o que mudou.
+**Why:** o volume da pergunta não é garantido. Um bloqueio em massa levou o card 1558 de centenas para 53 mil linhas e travou a abertura do app por mais de 10 min (16/12/2026).
+**How to apply:** teste com o pior volume plausível e conte as gravações. Ver `bloqueiosDoDia.ts`.
+
+**Rule:** Telefone só identifica um chapa quando falta o CPF. Telefone igual com CPF diferente é outra conta.
+**Why:** contas antigas bloqueadas dividem telefone com a conta atual do chapa e o marcariam como bloqueado.
+**How to apply:** case por CPF primeiro; caia para o telefone só se um dos lados não tiver CPF.

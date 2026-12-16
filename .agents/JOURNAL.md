@@ -2626,3 +2626,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Commits:** 576aead (pontinho só com mensagem do chapa), ea4f28f (bump; Ajuda mantém a nota da v1.0.84 abaixo da nova), latest.json.
 **Summary:** build 8 min e meio, assinado no próprio build (chave conferida contra a pubkey). Verificado uma vez: latest.json no GitHub com 1.0.85 e assinatura igual ao .sig local (raw 200 e API); instalador 302 → 200 com o mesmo tamanho do local (311.297.052 bytes); não é draft nem prerelease.
 **Next:** em uso real, o pontinho não deve acender depois de FUP/bot/resposta do analista; deve acender quando o chapa escreve. Beta: commits locais (inclui c5ee19a), sem push e sem release.
+
+## 2026-12-16 — Bloqueios do dia + release main v1.0.86 (claude)
+**Pedido:** "tem algum motivo para não estar sincronizando os bloqueios do dia?" → "pode fazer e publicar a v1.0.86".
+**Causa:** (1) em 15/12 houve bloqueio em massa de 52 mil chapas; o card 1558 (últimos 2 dias) passou a trazer 53 mil linhas e a sync fazia um UPDATE por linha, cada um varrendo o cadastro (o índice de `fonte` ganhava dos de CPF/telefone): mais de 10 min preso na abertura. (2) a sync só rodava na primeira abertura do dia.
+**Correção:** `bloqueiosDoDia.ts` lê o cadastro uma vez, casa em memória e grava em lotes de 500 só o que mudou (dados reais: 0,7 s, 62 gravações; repetição: 0 gravações). Casa por CPF; telefone só se um dos lados não tem CPF (antes bloqueava chapa livre por telefone compartilhado). `useBloqueiosAutoSync` roda de hora em hora. BID relê no evento `bloqueios:atualizados`. Cadastro completo e bloqueios passam por uma fila.
+**Commits:** main 8d1a90d + d338230 (bump) + latest.json; beta b129668 (port; na beta o cadastro completo vem da Central), local.
+**Testes:** main 655 ok, beta 605 ok; typecheck 14 (baseline). Release verificada: assinatura, latest.json 1.0.86, instalador 200 com o mesmo tamanho (311.296.762 bytes).
+**Next:** em uso real, conferir em Integrações que "Última sync" dos bloqueios anda de hora em hora.

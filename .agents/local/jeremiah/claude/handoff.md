@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-16 (mais recente):** **main v1.0.86 PUBLICADA e verificada**: bloqueios do dia em lote (0,7 s com as 53 mil linhas do bloqueio em massa de 15/12), sync de hora em hora com o app aberto e casamento por CPF. Main sincronizada com o GitHub. Beta: port b129668 local, sem push e sem release. Validar em uso real.
+
+---
+
 **ATUALIZAÇÃO 2026-12-11 (mais recente):** **main v1.0.85 PUBLICADA e verificada** (pontinho só acende quando a última mensagem é do chapa; substitui a nota "sem push e sem release" abaixo). Main sincronizada com o GitHub. Beta: commits locais sem push (inclui c5ee19a).
 
 ---
