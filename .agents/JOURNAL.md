@@ -2642,3 +2642,10 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Central (Lovable, 1 crédito):** migration 0002: `prefup_confirmado_em/_por`, `fup_confirmado_em/_por` + gatilho `fases_confirmacao` (nome não é apagado; `confirmado_via='desfazer_fup'` volta ao PréFUP). Testado com transação desfeita (5 casos). Hook e telas intocados, sem publicar.
 **Testes:** main 664 ok (depois da última mudança, só os 4 arquivos afetados), beta 614 ok; typecheck 14 (baseline). Tela do nome conferida no navegador.
 **Next:** release da main quando o usuário aprovar; depois, o MCM LER da Central e mostrar no card o que os outros fizeram.
+
+## 2026-12-26 — v1.0.87 publicada: abertura rápida e repositório de versões (claude)
+**Conteúdo:** nome do analista ao abrir; confirmações manuais vão para a Central; abertura só espera tarefas, endereços delas e bloqueios do dia (o resto em segundo plano, um de cada vez); cadastro gravado em tabela à parte e trocado no fim; instalador de 297 MB para 13 MB (`embedBootstrapper`).
+**Atualização:** o app busca em `jwijngaardemeuchapa/mcm-releases` e usa o repositório `mcm` como reserva. O `latest.json` do `mcm` fica na 1.0.87, como ponte para quem ainda está em versão anterior.
+**Próximas releases:** instalador, assinatura e `latest.json` só no `mcm-releases`.
+**Testes:** 668 ok; typecheck 14 (baseline). Release verificada nos dois repositórios (assinatura, versão e download).
+**Next:** MCM ler da Central as ações dos analistas e mostrar no card; tarefas continuam vindo do Metabase.

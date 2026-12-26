@@ -360,3 +360,7 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 
 ## 2026-12-26 — Confirmação enviada a outro sistema precisa levar o desfazer junto
 Enviar só o "confirmou" deixa o outro lado com uma confirmação que o analista já desfez. Mandar o estado atual depois de cada gravação (inclusive no revert) resolve com um caminho só (`avisarCentral`). E "na mão" conta como FUP: o `confirmado_via` local pode continuar 'prefup', a fase se decide pelas flags.
+
+## 2026-12-26 — Sync que vai para segundo plano não pode apagar antes de gravar
+O cadastro apagava a tabela e depois inseria 32 mil linhas. Com a tela aberta, o BID ficaria vazio.
+**How to apply:** gravar numa tabela à parte e trocar no fim; resposta vazia mantém a base anterior.

@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-26 (mais recente):** **main v1.0.87 PUBLICADA e verificada** em `mcm` e em `mcm-releases` (o app passa a buscar no `mcm-releases`; releases novas só lá). Abertura rápida (resto em segundo plano) e instalador de 13 MB. Próximo: MCM ler da Central as ações dos analistas.
+
+---
+
 **ATUALIZAÇÃO 2026-12-26 (mais recente):** MCM pede o nome ao abrir e envia confirmações manuais à Central; Central separa PréFUP/FUP (migration 0002, já no ar). **Commits LOCAIS na main (2, sem push e sem release)** e na beta (899929a, 85341b0). Release só com aprovação. Próximo: o MCM ler da Central e mostrar no card o que os outros fizeram.
 
 ---
