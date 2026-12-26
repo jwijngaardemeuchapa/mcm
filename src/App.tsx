@@ -90,6 +90,8 @@ const App = () => {
         }}
       />
     )}
+    {/* sem nome, o app nem monta: nada de diálogo roubando o foco nem resposta processada sem autor */}
+    {temNome && (
     <TooltipProvider>
       <UndoProvider>
         <WatcherProvider>
@@ -126,6 +128,7 @@ const App = () => {
         </WatcherProvider>
       </UndoProvider>
     </TooltipProvider>
+    )}
   </QueryClientProvider>
   </ErrorBoundary>
   );
