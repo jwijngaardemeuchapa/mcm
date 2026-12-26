@@ -10,6 +10,7 @@ import { todayDateISO_SP, fmtSP, fmtTime, parseTaskDate } from "@/lib/datetime";
 import { companyMatches } from "@/lib/company";
 import { backfillCepCache } from "@/lib/geocode";
 import { devesSincronizarLeo, sincronizarLeoAuto } from "@/pages/AnaliseBase/modules/M_leo";
+import { rodarEmSegundoPlano, type PassoDeSync } from "@/lib/syncEmSegundoPlano";
 import { buildPriorities, type PriorityItem, type Level, type LembreteAlertItem } from "@/components/PriorityPanel";
 import type { TaskWithChapas } from "@/components/TaskCard";
 
@@ -228,22 +229,27 @@ export function AppStartup({ onDone }: { onDone: () => void }) {
       // (planilha + service account), não em settings/Metabase. Gate diário.
       const syncLeo = await devesSincronizarLeo().catch(() => false);
 
-      // Tarefas a executar no boot, na ordem. Cada uma vira um step.
-      const jobs: { label: string; run: () => Promise<unknown> }[] = [];
+      // Só o que a primeira tela usa trava a abertura: tarefas, o endereço delas e os bloqueios do dia (ninguém
+      // bloqueado pode aparecer como disponível). O resto roda em segundo plano, com o app já aberto.
+      const jobs: PassoDeSync[] = [];
       if (hasMetabase) jobs.push({ label: "Sincronizando tarefas", run: () => sincronizarMetabase(true) });
-      if (syncCarteira) jobs.push({ label: "Sincronizando carteira", run: () => sincronizarCarteira(true) });
-      if (syncEnderecos) jobs.push({ label: "Sincronizando endereços", run: () => sincronizarEnderecos(true) });
       if (syncTarefaEnderecos) jobs.push({ label: "Sincronizando vínculos tarefa→endereço", run: () => sincronizarTarefaEnderecos(true) });
-      if (syncChapas15d) jobs.push({ label: "Sincronizando chapas recentes", run: () => sincronizarChapas15d(true) });
-      if (syncLeadsRegiao) jobs.push({ label: "Sincronizando leads regionais", run: () => sincronizarLeadsRegiao(true) });
-      if (syncRegistro) jobs.push({ label: "Sincronizando cadastro", run: () => sincronizarRegistro(true) });
       if (syncBloqueiosHoje) jobs.push({ label: "Sincronizando bloqueios do dia", run: () => sincronizarBloqueiosHoje(true) });
-      if (syncCpf) jobs.push({ label: "Sincronizando CPF dos chapas", run: () => sincronizarCpfChapas(true) });
-      if (hasSaac) jobs.push({ label: "Sincronizando leads", run: () => sincronizarLeadsSaac(true) });
-      if (syncLeo) jobs.push({ label: "Sincronizando respostas BID (Leo)", run: () => sincronizarLeoAuto() });
 
-      // Nada a sincronizar: pula direto pro app (decisão de produto).
-      if (jobs.length === 0) { onDone(); return; }
+      const depois: PassoDeSync[] = [];
+      if (syncCarteira) depois.push({ label: "Sincronizando carteira", run: () => sincronizarCarteira(true) });
+      if (syncEnderecos) depois.push({ label: "Sincronizando endereços", run: () => sincronizarEnderecos(true) });
+      if (syncChapas15d) depois.push({ label: "Sincronizando chapas recentes", run: () => sincronizarChapas15d(true) });
+      if (syncLeadsRegiao) depois.push({ label: "Sincronizando leads regionais", run: () => sincronizarLeadsRegiao(true) });
+      if (syncRegistro) depois.push({ label: "Sincronizando cadastro", run: () => sincronizarRegistro(true) });
+      // O cadastro novo substitui o anterior: reaplica os bloqueios do dia por cima, como na ordem de antes.
+      if (syncRegistro && hasBloqueiosHoje) depois.push({ label: "Sincronizando bloqueios do dia", run: () => sincronizarBloqueiosHoje(true) });
+      if (syncCpf) depois.push({ label: "Sincronizando CPF dos chapas", run: () => sincronizarCpfChapas(true) });
+      if (hasSaac) depois.push({ label: "Sincronizando leads", run: () => sincronizarLeadsSaac(true) });
+      if (syncLeo) depois.push({ label: "Sincronizando respostas BID (Leo)", run: () => sincronizarLeoAuto() });
+
+      // Nada que precise esperar: vai direto pro app (decisão de produto).
+      if (jobs.length === 0) { onDone(); void rodarEmSegundoPlano(depois); return; }
 
       const initialSteps: Step[] = [
         { label: "Conexão verificada", status: "done" },
@@ -274,6 +280,7 @@ export function AppStartup({ onDone }: { onDone: () => void }) {
       }
 
       setProgress(100);
+      void rodarEmSegundoPlano(depois);
       await new Promise((r) => setTimeout(r, 450));
 
       // Carrega ações recomendadas + lembretes do dia

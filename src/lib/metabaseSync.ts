@@ -633,8 +633,6 @@ async function rodarSyncDoRegistro(silent: boolean): Promise<boolean> {
     // Ensure index exists
     try { await db.execute("CREATE INDEX IF NOT EXISTS idx_registry_fonte ON chapa_registry(fonte)"); } catch { /* exists */ }
 
-    await db.execute("DELETE FROM chapa_registry WHERE fonte IS NULL OR fonte = 'metabase'");
-
     // 1) Parse + dedup. cpf deixou de ser PRIMARY KEY (migração v16), mas duplicatas
     // ainda poluem o BID e inflam a base — dedup por cpf (ou nome quando sem cpf).
     //
@@ -728,7 +726,13 @@ async function rodarSyncDoRegistro(silent: boolean): Promise<boolean> {
       );
     }
 
-    // 2) Insert resiliente por chunk: um chunk que falhe não derruba o sync inteiro
+    // 2) Grava primeiro numa tabela à parte e só troca no fim: esta sync também roda em segundo plano, com o BID
+    // aberto, e a base não pode ficar vazia no meio do caminho (BEGIN/COMMIT não serve: o plugin usa um pool).
+    const COLUNAS = "cpf,nome,telefone,cidade,bairro,estado,rua,cep,numero,tarefas,data_primeira_tarefa,data_ultima_tarefa,situacao,bloqueio,motivo_bloqueio,aso,importado_em,fonte";
+    await db.execute("DROP TABLE IF EXISTS chapa_registry_staging");
+    await db.execute(`CREATE TABLE chapa_registry_staging AS SELECT ${COLUNAS} FROM chapa_registry WHERE 0`);
+
+    // Insert resiliente por chunk: um chunk que falhe não derruba o sync inteiro
     // (antes o catch externo engolia tudo em silêncio).
     const CHUNK = 30;
     let count = 0;
@@ -740,7 +744,7 @@ async function rodarSyncDoRegistro(silent: boolean): Promise<boolean> {
       const vals = chunk.flat();
       try {
         await db.execute(
-          `INSERT INTO chapa_registry (cpf,nome,telefone,cidade,bairro,estado,rua,cep,numero,tarefas,data_primeira_tarefa,data_ultima_tarefa,situacao,bloqueio,motivo_bloqueio,aso,importado_em,fonte) VALUES ${ph}`,
+          `INSERT INTO chapa_registry_staging (${COLUNAS}) VALUES ${ph}`,
           vals,
         );
         count += chunk.length;
@@ -749,6 +753,12 @@ async function rodarSyncDoRegistro(silent: boolean): Promise<boolean> {
         console.error("Falha ao inserir chunk de cadastro", e);
       }
     }
+
+    // Nada entrou (resposta vazia ou todos os chunks falharam): fica a base anterior.
+    if (count === 0) throw new Error("cadastro vazio");
+    await db.execute("DELETE FROM chapa_registry WHERE fonte IS NULL OR fonte = 'metabase'");
+    await db.execute(`INSERT INTO chapa_registry (${COLUNAS}) SELECT ${COLUNAS} FROM chapa_registry_staging`);
+    await db.execute("DROP TABLE chapa_registry_staging");
 
     localStorage.setItem("chapa_registry_imported_at", now);
     if (!silent) {

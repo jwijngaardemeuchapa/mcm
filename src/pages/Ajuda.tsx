@@ -776,7 +776,7 @@ export default function Ajuda() {
             <Sparkles className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span className="text-xs text-success font-medium leading-relaxed">
               <strong>v1.0.87 — Quem fez o quê:</strong>{" "}
-              o MCM agora <strong>pede o seu nome ao abrir</strong> (uma vez só; dá para trocar em Configurações → Operador). As confirmações feitas na mão, e também o desfazer e o reabrir, passam a ser enviadas para a Central com o seu nome.
+              o MCM agora <strong>pede o seu nome ao abrir</strong> (uma vez só; dá para trocar em Configurações → Operador). As confirmações feitas na mão, e também o desfazer e o reabrir, passam a ser enviadas para a Central com o seu nome. E o app <strong>abre mais rápido</strong>: só espera as tarefas e os bloqueios do dia; cadastro, carteira e o resto atualizam em segundo plano (um aviso no canto mostra o andamento). O instalador também ficou bem menor.
               <br />
               <strong>v1.0.86 — Bloqueios do dia:</strong>{" "}
               a sincronização dos bloqueios ficou rápida (não trava mais a abertura do MCM) e passou a rodar também <strong>de hora em hora com o MCM aberto</strong>. Quem for bloqueado durante o dia sai de Disponíveis no BID sem esperar o dia seguinte.

@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   sucesso: vi.fn(),
   erro: vi.fn(),
   gravacoes: 0,
+  aoExecutar: null as null | ((sql: string) => void),
   sqlite: null as unknown as { prepare(sql: string): { all(...p: unknown[]): unknown[]; run(...p: unknown[]): unknown }; exec(sql: string): void },
 }));
 
@@ -19,6 +20,7 @@ vi.mock("./db", () => ({
     select: async (sql: string, p: unknown[] = []) => h.sqlite.prepare(sql).all(...p),
     execute: async (sql: string, p: unknown[] = []) => {
       if (sql.startsWith("UPDATE chapa_registry")) h.gravacoes++;
+      h.aoExecutar?.(sql);
       return h.sqlite.prepare(sql).run(...p);
     },
   }),
@@ -53,6 +55,7 @@ beforeEach(() => {
     importado_em TEXT, fonte TEXT DEFAULT 'metabase')`);
   h.linhas = [];
   h.gravacoes = 0;
+  h.aoExecutar = null;
   h.invoke.mockReset();
   h.invoke.mockImplementation(async (cmd: string) => (cmd === "metabase_status" ? { configured: true } : h.linhas));
   h.sucesso.mockClear();
@@ -197,6 +200,32 @@ describe("sincronizarBloqueiosHoje", () => {
     // o bloqueio entrou por cima do cadastro recém-gravado, não foi apagado por ele
     expect(cadastro()).toHaveLength(1);
     expect(cadastro()[0].bloqueio).toBe("Bloqueado em tudo");
+  });
+});
+
+describe("sincronizarRegistro — a base nunca fica vazia no meio da sincronização", () => {
+  const daBase = (cpf: string, nome: string) => ({ CPF: cpf, "Nome do Chapa": nome, Telefone: "11999990000" });
+  const antigas = () => h.sqlite.prepare("SELECT count(*) AS n FROM chapa_registry WHERE importado_em = 'antes'").all()[0] as { n: number };
+
+  it("mantém a base anterior até a nova estar toda gravada", async () => {
+    cadastrar("11122233344", "11999990001");
+    cadastrar("99988877766", "11999990009", null, "leads_saac");
+    h.linhas = [daBase("22233344455", "Ana"), daBase("33344455566", "Beto")];
+    const durante: number[] = [];
+    h.aoExecutar = (sql) => { if (sql.startsWith("INSERT INTO chapa_registry_staging")) durante.push(antigas().n); };
+
+    expect(await sincronizarRegistro(true)).toBe(true);
+
+    expect(durante).toEqual([2]);
+    expect(cadastro().map((c) => c.cpf).sort()).toEqual(["22233344455", "33344455566", "99988877766"]);
+    expect(h.sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'chapa_registry_staging'").all()).toHaveLength(0);
+  });
+
+  it("resposta vazia do Metabase não apaga a base", async () => {
+    cadastrar("11122233344", "11999990001");
+    h.linhas = [];
+    expect(await sincronizarRegistro(true)).toBe(false);
+    expect(cadastro()).toHaveLength(1);
   });
 });
 
