@@ -357,3 +357,6 @@ O pedido veio como "botão de resetar", mas o que o analista precisava era enxer
 **Rule:** Telefone só identifica um chapa quando falta o CPF. Telefone igual com CPF diferente é outra conta.
 **Why:** contas antigas bloqueadas dividem telefone com a conta atual do chapa e o marcariam como bloqueado.
 **How to apply:** case por CPF primeiro; caia para o telefone só se um dos lados não tiver CPF.
+
+## 2026-12-26 — Confirmação enviada a outro sistema precisa levar o desfazer junto
+Enviar só o "confirmou" deixa o outro lado com uma confirmação que o analista já desfez. Mandar o estado atual depois de cada gravação (inclusive no revert) resolve com um caminho só (`avisarCentral`). E "na mão" conta como FUP: o `confirmado_via` local pode continuar 'prefup', a fase se decide pelas flags.

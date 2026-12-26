@@ -2634,3 +2634,11 @@ Quatro bugs relatados no BID: (1) nomes de mulheres/estranhos aparecendo em Disp
 **Commits:** main 8d1a90d + d338230 (bump) + latest.json; beta b129668 (port; na beta o cadastro completo vem da Central), local.
 **Testes:** main 655 ok, beta 605 ok; typecheck 14 (baseline). Release verificada: assinatura, latest.json 1.0.86, instalador 200 com o mesmo tamanho (311.296.762 bytes).
 **Next:** em uso real, conferir em Integrações que "Última sync" dos bloqueios anda de hora em hora.
+
+## 2026-12-26 — Nome do analista e confirmações na Central (claude)
+**Pedido:** pedir o nome ao abrir; a Central não apagar nome e separar PréFUP/FUP como o MCM; enviar também as confirmações feitas na mão. **SEM release e sem push.**
+**Causa da falta de nome:** `operadorNome` era opcional e vazio por padrão (13% dos disparos da semana vinham com nome, 2 nomes).
+**MCM:** `PedirNomeOperador` antes da abertura; `avisarCentral(ids, {desfazendo})` lê o estado do chapa depois da gravação (card, detalhe, confirmar todos, painel de alarme, validação de presença e desfazer). Na mão = FUP. Remoção só a beta envia (como já fazia).
+**Central (Lovable, 1 crédito):** migration 0002: `prefup_confirmado_em/_por`, `fup_confirmado_em/_por` + gatilho `fases_confirmacao` (nome não é apagado; `confirmado_via='desfazer_fup'` volta ao PréFUP). Testado com transação desfeita (5 casos). Hook e telas intocados, sem publicar.
+**Testes:** main 664 ok (depois da última mudança, só os 4 arquivos afetados), beta 614 ok; typecheck 14 (baseline). Tela do nome conferida no navegador.
+**Next:** release da main quando o usuário aprovar; depois, o MCM LER da Central e mostrar no card o que os outros fizeram.

@@ -1,5 +1,9 @@
 # Handoff — Jeremiah / claude
 
+**ATUALIZAÇÃO 2026-12-26 (mais recente):** MCM pede o nome ao abrir e envia confirmações manuais à Central; Central separa PréFUP/FUP (migration 0002, já no ar). **Commits LOCAIS na main (2, sem push e sem release)** e na beta (899929a, 85341b0). Release só com aprovação. Próximo: o MCM ler da Central e mostrar no card o que os outros fizeram.
+
+---
+
 **ATUALIZAÇÃO 2026-12-16 (mais recente):** **main v1.0.86 PUBLICADA e verificada**: bloqueios do dia em lote (0,7 s com as 53 mil linhas do bloqueio em massa de 15/12), sync de hora em hora com o app aberto e casamento por CPF. Main sincronizada com o GitHub. Beta: port b129668 local, sem push e sem release. Validar em uso real.
 
 ---
