@@ -19,10 +19,10 @@ type LinhaChapa = {
 
 type Envio = Parameters<typeof pushChapaStatusToCentral>[0];
 
-/** O que a Central precisa saber sobre o chapa. `null` = não enviar (removido: a Central detecta pelo próprio sync). */
+/** O que a Central precisa saber sobre o chapa. `null` = status que ela não trata. Quem chama decide se envia remoção. */
 export function dadosParaCentral(l: LinhaChapa, desfazendo = false): Envio | null {
   const status = l.status_contato;
-  if (status !== "confirmado" && status !== "cancelado" && status !== "pendente" && status !== "nao_respondeu") return null;
+  if (status !== "confirmado" && status !== "cancelado" && status !== "pendente" && status !== "nao_respondeu" && status !== "removido") return null;
 
   let via: Envio["confirmado_via"] = null;
   if (status === "confirmado") {

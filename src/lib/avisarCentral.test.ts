@@ -43,14 +43,15 @@ describe("dadosParaCentral", () => {
     }
   });
 
-  it("removido não é enviado", () => {
-    expect(dadosParaCentral(linha({ status_contato: "removido" }))).toBeNull();
+  it("remoção vai sem fase; status desconhecido não vai", () => {
+    expect(dadosParaCentral(linha({ status_contato: "removido" }))).toMatchObject({ status_contato: "removido", confirmado_via: null });
+    expect(dadosParaCentral(linha({ status_contato: "outro" }))).toBeNull();
   });
 });
 
 describe("avisarCentral", () => {
   it("manda o estado atual de cada chapa, com a tarefa de origem (card de grupo)", async () => {
-    select.mockResolvedValue([linha({ fup_confirmado_em: "b" }), linha({ id_tarefa: 11, status_contato: "removido" })]);
+    select.mockResolvedValue([linha({ fup_confirmado_em: "b" }), linha({ id_tarefa: 11, status_contato: "outro" })]);
     await avisarCentral(["c1", "c2"]);
     expect(select.mock.calls[0][1]).toEqual(["c1", "c2"]);
     expect(enviar).toHaveBeenCalledTimes(1);

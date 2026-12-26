@@ -45,7 +45,7 @@ export async function pushChapaStatusToCentral(params: {
   telefone_chapa: string | null;
   cpf: string | null;
   nome_chapa: string | null;
-  status_contato: "confirmado" | "cancelado" | "pendente" | "nao_respondeu";
+  status_contato: "confirmado" | "cancelado" | "pendente" | "nao_respondeu" | "removido";
   confirmado_via?: "prefup" | "fup" | "desfazer_fup" | null;
 }): Promise<void> {
   try {
