@@ -1,11 +1,11 @@
 {
-  "version": "1.0.86",
-  "notes": "Bloqueios do dia: a sincronização ficou rápida (não trava mais a abertura do MCM) e passou a rodar também de hora em hora com o MCM aberto. Quem for bloqueado durante o dia sai de Disponíveis no BID sem esperar o dia seguinte.",
-  "pub_date": "2026-12-16T09:59:57Z",
+  "version": "1.0.87",
+  "notes": "O app pede o seu nome ao abrir e envia à Central também as confirmações feitas na mão. Abre mais rápido: só espera as tarefas e os bloqueios do dia; o restante atualiza em segundo plano. Instalador bem menor.",
+  "pub_date": "2026-12-26T13:18:55Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaGFxb2hSQy9mTDFQKzJTSzJUNHljMTFzWFBxTnFSUlduUzh2NkFGL3F1WUI0Sy84TEE5eXk0dURJck5iOUV5NzFpeHQwajlXbFV2YzVHakdXRDk4MVFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDE1MTUxCWZpbGU6TUNNXzEuMC44Nl94NjQtc2V0dXAuZXhlCkFCdldiZWNlZitlUUEyL2FiWjdtNkp0NW1mSGQ3UmlqQ3VzakZxTGZCdDBuOWI3eHJMdlhQYU1MSE8zWXcyTmNCZk5JZTJqdmoxUjI0Uk5rNmZpV0RRPT0K",
-      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.86/MCM_1.0.86_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSL05CUjhtTDVWaFNjdFllSnppL1NybXAwekwveVg2V1lGM0kxamo3S09ObkhmU2dXblBESWNuNTlBL2RBeStpeTRDOE1adThWaDVmaVhMTUZiTmtCMkJwK2VnUkR2eXdZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjkwMzE4CWZpbGU6TUNNXzEuMC44N194NjQtc2V0dXAuZXhlCkJEbm1VSk9UR0c1bVc3dTJDZHBPVGswSXNnU0lHelF1OXhwQ0Eva3ZtRXNuN3JISkFFQytUZldwUU1NaUN0NUVVUXhaODJOZVllVzhOZ1pJcHlKMUR3PT0K",
+      "url": "https://github.com/jwijngaardemeuchapa/mcm/releases/download/v1.0.87/MCM_1.0.87_x64-setup.exe"
     }
   }
 }
