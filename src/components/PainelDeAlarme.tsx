@@ -14,6 +14,7 @@ import { dispatchQueue } from "@/lib/dispatchQueue";
 import { useChapaJobState } from "@/lib/useDispatchJob";
 import { useUndoActions } from "@/lib/undo";
 import { enviarMensagemPosConfirmacao } from "@/lib/mensagemPosConfirmacao";
+import { avisarCentral } from "@/lib/avisarCentral";
 import { confirmarManualEmLote } from "@/lib/fasesConfirmacao";
 import { removerChapaDoAlarme, restaurarChapa, mensagemDeSubstituicao } from "@/lib/alarmeAcoes";
 import { useAlarmeChapas, type TarefaAlarme } from "@/lib/useAlarmeChapas";
@@ -326,6 +327,7 @@ export function PainelDeAlarme() {
       try {
         const db = await getDb();
         await confirmarManualEmLote(db, [c.id], new Date().toISOString());
+        void avisarCentral([c.id]);
         enviarMensagemPosConfirmacao([{ idTarefa: t.id_tarefa, chapaId: c.id, nome: c.nome, telefone: c.telefone, empresa: t.empresa }], "manual");
         toast.success(`${c.nome} confirmado`);
         atualizar();

@@ -13,6 +13,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Textarea } from "@/components/ui/textarea";
 import { getDb, placeholders, errMsg } from "@/lib/db";
 import { confirmarManualEmLote } from "@/lib/fasesConfirmacao";
+import { avisarCentral } from "@/lib/avisarCentral";
 import { toast } from "sonner";
 import { fmtDateTime } from "@/lib/datetime";
 import { Check, X, Upload, ClipboardCheck, ChevronDown } from "lucide-react";
@@ -97,7 +98,10 @@ export function ValidationPanel({
         "UPDATE chapas SET validacao_presenca = ?, data_validacao = ? WHERE id = ?",
         [value, now, chapa.id],
       );
-      if (shouldConfirm) await confirmarManualEmLote(db, [chapa.id], now); // na mão: conta como a fase FUP
+      if (shouldConfirm) {
+        await confirmarManualEmLote(db, [chapa.id], now); // na mão: conta como a fase FUP
+        void avisarCentral([chapa.id]);
+      }
     } catch (e) {
       setOverrides((o) => { const n = { ...o }; delete n[chapa.id]; return n; }); // reverte feedback
       toast.error(errMsg(e));
@@ -116,6 +120,7 @@ export function ValidationPanel({
             "UPDATE chapas SET status_contato = ? WHERE id = ?",
             [prevStatus, chapa.id],
           );
+          void avisarCentral([chapa.id], { desfazendo: true });
         }
       },
       onReverted: onRefresh,
@@ -144,6 +149,7 @@ export function ValidationPanel({
         [now, ...ids],
       );
       await confirmarManualEmLote(db, toConfirm, now); // na mão: conta como a fase FUP (lista vazia não faz nada)
+      void avisarCentral(toConfirm);
     } catch (e) {
       setOverrides((o) => { const n = { ...o }; ids.forEach((id) => { delete n[id]; }); return n; });
       toast.error(errMsg(e));
@@ -159,6 +165,7 @@ export function ValidationPanel({
             [p.validacao_presenca, p.data_validacao, p.status_contato, p.id],
           );
         }
+        void avisarCentral(toConfirm, { desfazendo: true });
       },
       onReverted: onRefresh,
     });

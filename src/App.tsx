@@ -30,6 +30,8 @@ import NotFound from "./pages/NotFound";
 import { UndoProvider } from "./lib/undo";
 import { WatcherProvider } from "./lib/WatcherContext";
 import { AppStartup } from "./components/AppStartup";
+import { PedirNomeOperador } from "./components/PedirNomeOperador";
+import { readSettings } from "./lib/settings";
 import { IntroScreen } from "./components/IntroScreen";
 import { shouldShowIntro } from "./lib/introLogic";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -62,6 +64,7 @@ const App = () => {
   useExternalLinks();
   const [showIntro, setShowIntro] = useState(() => shouldShowIntro());
   const [startupDone, setStartupDone] = useState(false);
+  const [temNome, setTemNome] = useState(() => !!readSettings().operadorNome.trim());
 
   useEffect(() => {
     const handler = () => setShowIntro(true);
@@ -73,7 +76,8 @@ const App = () => {
   <ErrorBoundary>
   <QueryClientProvider client={queryClient}>
     {showIntro && <IntroScreen onDone={() => setShowIntro(false)} />}
-    {!showIntro && !startupDone && (
+    {!showIntro && !temNome && <PedirNomeOperador onDone={() => setTemNome(true)} />}
+    {!showIntro && temNome && !startupDone && (
       <AppStartup
         onDone={() => {
           setStartupDone(true);

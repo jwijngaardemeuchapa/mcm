@@ -39,6 +39,7 @@ import { useClienteInfo } from "@/lib/useClienteInfo";
 import { useUndoActions } from "@/lib/undo";
 import { getDb, errMsg } from "@/lib/db";
 import { enviarMensagemPosConfirmacao } from "@/lib/mensagemPosConfirmacao";
+import { avisarCentral } from "@/lib/avisarCentral";
 import { linhaIdNomeTelefone } from "@/lib/copyFormats";
 import { readSettings, writeSettings } from "@/lib/settings";
 import { fmtTime, fmtDateTime, fmtSP, parseTaskDate } from "@/lib/datetime";
@@ -376,6 +377,7 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
       toast.error(errMsg(e));
       return;
     }
+    void avisarCentral(ids);
     enviarMensagemPosConfirmacao(
       targets.map((c) => ({ idTarefa: idTarefaDoChapa(c, task), chapaId: c.id, nome: c.nome_chapa, telefone: c.telefone_chapa, empresa: task.empresa })),
       "manual",
@@ -387,6 +389,7 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
         for (const p of prev) {
           await db.execute("UPDATE chapas SET status_contato = ? WHERE id = ?", [p.status_contato, p.id]);
         }
+        void avisarCentral(ids, { desfazendo: true });
       },
       onReverted: onRefresh,
     });
@@ -568,6 +571,9 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
       toast.error(errMsg(e));
       return;
     }
+    // remoção fica de fora: a Central detecta pelo próprio sync
+    const mudaStatus = typeof patch.status_contato === "string" && patch.status_contato !== "removido";
+    if (mudaStatus) void avisarCentral([chapaId]);
     if (patch.status_contato === "confirmado") {
       enviarMensagemPosConfirmacao(
         [{ idTarefa: idTarefaDoChapa(chapa, task!), chapaId, nome: chapa.nome_chapa, telefone: chapa.telefone_chapa, empresa: task!.empresa }],
@@ -580,6 +586,7 @@ export function TaskDetailPanel({ task, open, onClose, onRefresh, orderedIds, on
         const db = await getDb();
         const setClauses = Object.keys(prev).map((k) => `${k} = ?`).join(", ");
         await db.execute(`UPDATE chapas SET ${setClauses} WHERE id = ?`, [...Object.values(prev), chapaId]);
+        if (mudaStatus) void avisarCentral([chapaId], { desfazendo: true });
       },
       onReverted: onRefresh,
     });
